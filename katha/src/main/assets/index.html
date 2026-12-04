@@ -94,6 +94,20 @@ input,textarea{font:inherit;-webkit-user-select:text;user-select:text}
 #wave i{display:block;flex:1;max-width:5px;border-radius:3px;background:#ffbe6e;height:5px}
 #vt{font-size:17px;line-height:1.4;max-height:30vh;overflow-y:auto}
 #vt.dim{color:#8a8296}
+#pbar .grp{display:flex;gap:10px}
+#askBtn{background:#3a2f5c;color:#d9ccff}
+#modeSw{position:fixed;left:50%;transform:translateX(-50%);bottom:104px;display:flex;background:#24222b;border-radius:18px;padding:3px;z-index:5;box-shadow:0 4px 14px rgba(0,0,0,.4)}
+#modeSw button{padding:7px 14px;border-radius:15px;font-size:13.5px;font-weight:600;color:#9a90aa;white-space:nowrap}
+#modeSw button.on{background:#f4efe6;color:#17161c}
+#modeSw button.on.cl{background:#7c5cff;color:#fff}
+#editor{display:none;width:100%;min-height:58vh;border:0;outline:0;border-radius:20px;background:#fffdf6;color:#1d1c22;padding:20px 18px;font-size:16.5px;line-height:1.6;box-shadow:inset 0 0 0 2px #ffbe6e;resize:none}
+#editbar{display:none;gap:8px;margin:10px 0 0}
+#editbar button{flex:1;height:44px;border-radius:22px;font-weight:700;background:#2c2935;color:#cfc6dc}
+#editbar button.y{background:#ffbe6e;color:#2a1f1a}
+body.editing #editor{display:block}body.editing #editbar{display:flex}
+body.editing #page,body.editing #pbar,body.editing #modeSw,body.editing #reply,body.editing #youSaid,body.editing #changes{display:none!important}
+#edHint{font-size:12px;color:#9a90aa;margin:6px 4px 0;display:none}body.editing #edHint{display:block}
+#pagewrap{padding-bottom:190px!important}
 /* sheet & toast */
 #shade{position:fixed;inset:0;background:rgba(0,0,0,.5);opacity:0;pointer-events:none;transition:opacity .2s;z-index:8}
 #shade.on{opacity:1;pointer-events:auto}
@@ -130,7 +144,7 @@ input,textarea{font:inherit;-webkit-user-select:text;user-select:text}
  <div class="chips" id="pchips"></div>
  <div id="scenes"></div>
  <div id="pagewrap">
-  <div id="page"></div>
+  <div id="page"></div><textarea id="editor"></textarea><div id="edHint">Edit freely. In screenplays, a line starting with ## is a scene heading and @ is a character name.</div><div id="editbar"><button id="edCancel">Cancel</button><button class="y" id="edSave">Save changes</button></div>
   <div id="changes"><span id="chgTxt"></span><button id="chgToggle">show removed</button></div>
   <div id="writing"><i></i><span>Claude is writing…</span></div>
   <div id="youSaid"></div>
@@ -138,11 +152,12 @@ input,textarea{font:inherit;-webkit-user-select:text;user-select:text}
   <div id="cost"></div>
  </div>
  <div id="pbar">
-  <button class="icon" id="undoBtn">↶</button>
+  <div class="grp"><button class="icon" id="undoBtn">↶</button><button class="icon" id="editBtn">✎</button></div>
   <button id="mic" aria-label="Hold to speak, tap to keep listening"><span class="ring"></span><span class="ring b"></span>
    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#2a1f1a" stroke-width="2.2" stroke-linecap="round"><rect x="9" y="3" width="6" height="12" rx="3" fill="#2a1f1a"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
-  <button class="icon" id="kbBtn">⌨</button>
+  <div class="grp"><button class="icon" id="kbBtn">⌨</button><button class="icon" id="askBtn">✦</button></div>
  </div>
+ <div id="modeSw"><button data-m="me">✍ I write</button><button data-m="claude" class="cl">✦ Claude writes</button></div>
  <div id="tbar"><textarea id="tin" rows="1" placeholder="Type to Claude… (e.g. make her older)"></textarea><button id="tsend">↑</button></div>
 </div>
 <div id="voice"><div class="l" id="vl">● Listening</div><div id="wave"></div><div id="vt"></div></div>
@@ -236,6 +251,43 @@ function keySheet(){
 // ================= project =================
 function openProject(id){P=S.projects.find(p=>p.id===id);if(!P)return;SC=P.scenes[P.scenes.length-1];lastDiff=null;show('proj');drawProject()}
 $('#backBtn').onclick=()=>{stopAll();P=null;show('home');drawHome()};
+const inMode=()=>P.input||'me';
+function drawMode(){$$('#modeSw button').forEach(b=>b.classList.toggle('on',b.dataset.m===inMode()));
+ $('#tin').placeholder=inMode()==='me'?'Type your words — they go straight onto the page':'Tell Claude… (e.g. make her older)'}
+$$('#modeSw button').forEach(b=>b.onclick=()=>{if(b.dataset.m==='claude'&&!hasKey()){keySheet();return}P.input=b.dataset.m;save();drawMode();drawPage();
+ toast(P.input==='me'?'Your voice/typing goes straight onto the page — no Claude, no cost':'Claude now shapes what you say')});
+function route(text){text=(text||'').trim();if(!text)return;if(inMode()==='claude')send(text);else writeMine(text)}
+function writeMine(text){
+ const sc=SC;sc.versions.push(sc.draft);if(sc.versions.length>40)sc.versions.shift();
+ lastDiff={scene:sc.id,old:sc.draft};
+ sc.draft=(sc.draft?sc.draft.replace(/\s+$/,'')+'\n\n':'')+text;
+ P.updated=Date.now();save();drawProject();
+ setTimeout(()=>$('#pagewrap').scrollTo({top:$('#pagewrap').scrollHeight,behavior:'smooth'}),50);
+ if(navigator.vibrate)navigator.vibrate(10);
+}
+// ---- Ask Claude (one-off help) ----
+const ASKS=[
+ ['✨','Polish my writing','keep my words, ideas and voice','Polish the draft: improve flow, clarity and wording, but keep my sentences, ideas and voice as much as possible. Do not add new events or characters.'],
+ ['✓','Fix spelling & grammar only','change nothing else','Fix only spelling, grammar and punctuation in the draft. Change nothing else at all.'],
+ ['🎬','Put it in proper form','MODE','Rewrite the draft in proper MODE form and the required language, keeping all of my content and order.'],
+ ['➜','Continue the scene','a short next beat','Continue the scene from where the draft ends with a short next beat that fits what is there. Keep everything already written unchanged.'],
+ ['💬','What do you think?','feedback, no changes','Give me honest, specific feedback on this scene in 2–3 short sentences (what works, one thing to improve). Do not change the draft.'],
+];
+$('#askBtn').onclick=()=>{
+ if(!hasKey()){keySheet();return}
+ if(!SC.draft){toast('Write or speak something first');return}
+ sheet(`<h3>Ask Claude</h3><div class="sub">Claude works on this scene once. Your switch stays on “${inMode()==='me'?'I write':'Claude writes'}”.</div>`+
+  ASKS.map((a,i)=>`<button class="opt" data-i="${i}">${a[0]} <span>${a[1]}<small>${a[2]==='MODE'?MODES[P.mode].toLowerCase()+' format':a[2]}</small></span></button>`).join('')+
+  `<button class="opt" id="askOwn">🎙 <span>Something else…<small>say or type what you want</small></span></button>`);
+ $$('#sheet .opt[data-i]').forEach(b=>b.onclick=()=>{closeSheet();const a=ASKS[+b.dataset.i];send(a[3].replace('MODE',MODES[P.mode].toLowerCase()),a[1])});
+ $('#askOwn').onclick=()=>{closeSheet();P.input='claude';save();drawMode();toast('Claude mode on — hold the mic or type your request',3500)};
+};
+// ---- direct editing ----
+$('#editBtn').onclick=()=>{stopAll();closeKeyboard();const ed=$('#editor');ed.value=SC.draft;document.body.classList.add('editing');setTimeout(()=>{ed.focus();ed.style.height='auto';ed.style.height=Math.max(ed.scrollHeight,window.innerHeight*.58)+'px'},50)};
+$('#editor').addEventListener('input',e=>{const ed=e.target;ed.style.height='auto';ed.style.height=Math.max(ed.scrollHeight,window.innerHeight*.58)+'px'});
+$('#edCancel').onclick=()=>document.body.classList.remove('editing');
+$('#edSave').onclick=()=>{const v=$('#editor').value.replace(/\s+$/,'');document.body.classList.remove('editing');
+ if(v!==SC.draft){SC.versions.push(SC.draft);if(SC.versions.length>40)SC.versions.shift();lastDiff={scene:SC.id,old:SC.draft};SC.draft=v;P.updated=Date.now();save()}drawProject();toast('Saved')};
 function drawProject(){
  $('#pTitle').textContent=P.title;
  $('#pchips').innerHTML=`<button class="chip on" id="cMode">${MODES[P.mode]}</button><button class="chip" id="cLang">✍ ${LANGS[P.lang]}</button><button class="chip" id="cVoice">🎙 ${S.settings.voice==='ml-IN'?'മലയാളം':'English'}</button><button class="chip" id="cModel">✦ ${MODELS[S.settings.model].name}</button>`;
@@ -245,7 +297,7 @@ function drawProject(){
  $('#scenes').innerHTML=P.scenes.map(s=>`<button class="chip${s===SC?' on':''}" data-id="${s.id}">${esc(s.title)}</button>`).join('')+'<button class="chip" id="addScene">+ Scene</button>';
  $$('#scenes .chip[data-id]').forEach(b=>b.onclick=()=>{SC=P.scenes.find(s=>s.id===b.dataset.id);lastDiff=null;drawProject()});
  $('#addScene').onclick=()=>{const s=newScene(P.scenes.length+1);P.scenes.push(s);SC=s;lastDiff=null;save();drawProject();toast('New scene — Claude remembers the story so far')};
- drawPage();drawReply();
+ drawMode();drawPage();drawReply();
  $('#undoBtn').disabled=!SC.versions.length;$('#undoBtn').style.opacity=SC.versions.length?1:.35;
  $('#cost').textContent=SC.cost?`This scene: ${rupees(SC.cost)} · total ${rupees(S.cost.usd)}`:'';
 }
@@ -293,7 +345,7 @@ function renderDraft(draft,mode,diffOld){
 let settleT;
 function drawPage(){
  const pg=$('#page');pg.className=(P.mode==='screenplay'&&P.lang==='en'?'sp':'')+(P.lang!=='en'?' ml':'');
- if(!SC.draft){pg.innerHTML=`<div class="hint">${hasKey()?'Hold the mic and tell your scene.<br>Tap the mic once to keep listening for long narration.':'Add your Claude API key in ⚙ settings to start.'}</div>`;$('#changes').classList.remove('on');return}
+ if(!SC.draft){pg.innerHTML=`<div class="hint">${inMode()==='me'?'Hold the mic and speak — your words go<br>straight onto the page. Or type with ⌨.<br><br>Tap <b>✦</b> any time to ask Claude for help.':hasKey()?'Hold the mic and tell your scene —<br>Claude writes it up.<br>Tap the mic once to keep listening for long narration.':'Add your Claude API key in ⚙ settings to start.'}</div>`;$('#changes').classList.remove('on');return}
  const d=lastDiff&&lastDiff.scene===SC.id?lastDiff:null;
  pg.innerHTML=renderDraft(SC.draft,P.mode,d?d.old:null);
  const ch=$('#changes');
@@ -353,6 +405,8 @@ function saveFile(name,text,mime,quiet){
 // ================= Claude =================
 const SYS_BASE=`You are Katha, a skilled, warm co-writer working with a Malayali writer on stories and films. The writer thinks out loud by voice. What they say arrives as speech-to-text: it may be Malayalam script, Manglish (Malayalam in English letters, e.g. "chuttum kaadu aanu"), English, or a mix, with filler words and recognition mistakes. Understand the meaning, not the exact words.
 
+The writer also writes and edits the draft directly themselves; treat the current draft as theirs and respect their wording.
+
 Every turn you get the story memory, the current draft of the scene, recent conversation, and what the writer just said. Decide what they want:
 1. NARRATION (describing what happens, who, where): weave it into the draft in proper form. Continue from where the draft ends unless they clearly mean another place.
 2. CORRECTION ("athu alla", "not like that", "change…", "make her…", "remove…"): change ONLY what they asked. Keep every other word of the draft exactly as it is.
@@ -393,15 +447,15 @@ function callClaude(body){return new Promise(res=>{
  fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':browserKey||localStorage.getItem('katha.key')||'','anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify(body)})
   .then(r=>r.text().then(t=>res({code:r.status,body:t}))).catch(e=>res({code:-1,body:String(e)}))})}
 let busy=false;
-async function send(text){
+async function send(text,shown){
  text=(text||'').trim();if(!text||busy)return;
  if(!hasKey()){keySheet();return}
  busy=true;$('#mic').disabled=true;$('#tsend').disabled=true;
  const proj=P,scene=SC;
- scene.chat.push({w:'you',text});drawReply();$('#reply').classList.remove('on');$('#writing').classList.add('on');
+ scene.chat.push({w:'you',text:shown||text,req:text});drawReply();$('#reply').classList.remove('on');$('#writing').classList.add('on');
  $('#pagewrap').scrollTo({top:$('#pagewrap').scrollHeight,behavior:'smooth'});
  const others=proj.scenes.filter(s=>s!==scene&&s.draft).map(s=>`[${s.title}] `+plain(s.draft,proj.mode).replace(/\s+/g,' ').slice(0,600)).join('\n');
- const recent=scene.chat.slice(-9,-1).filter(c=>c.w==='you'||c.text||(c.opts&&c.opts.length)).map(c=>(c.w==='you'?'Writer: ':'Katha: ')+c.text+(c.opts&&c.opts.length?' [options: '+c.opts.join(' | ')+']':'')).join('\n');
+ const recent=scene.chat.slice(-9,-1).filter(c=>c.w==='you'||c.text||(c.opts&&c.opts.length)).map(c=>(c.w==='you'?'Writer: ':'Katha: ')+(c.req||c.text)+(c.opts&&c.opts.length?' [options: '+c.opts.join(' | ')+']':'')).join('\n');
  const user=`<story_title>${proj.title}</story_title>
 <story_memory>
 ${proj.memory||'(nothing yet)'}
@@ -421,7 +475,7 @@ ${text}
   const msg=data&&data.error&&data.error.message?data.error.message:String(r.body||'').slice(0,140);
   let human=r.code===401?'Your API key was rejected. Check it in ⚙ settings.':r.code===402||/credit|balance/i.test(msg)?'Your Claude credit balance is empty. Add credits at console.anthropic.com.':r.code===429?'Too many requests — wait a moment and try again.':r.code===529||r.code===503?'Claude is busy right now. Try again in a minute.':r.code===-1?'No internet connection?':'Claude error: '+msg;
   scene.chat.pop();save();
-  if(P===proj&&SC===scene){drawReply();$('#tin').value=text;openKeyboard(false);}
+  if(P===proj&&SC===scene){drawReply();if(!shown){$('#tin').value=text;openKeyboard(false);}}
   toast(human,5000);return}
  const tu=(data.content||[]).find(c=>c.type==='tool_use');
  const u=data.usage||{};const usd=((u.input_tokens||0)*M.in+(u.output_tokens||0)*M.out)/1e6;
@@ -445,7 +499,7 @@ function autoGrow(){tin.style.height='auto';tin.style.height=Math.min(tin.scroll
 $('#kbBtn').onclick=()=>openKeyboard();
 tin.addEventListener('input',autoGrow);
 tin.addEventListener('blur',()=>setTimeout(()=>{if(!tin.value.trim()&&document.activeElement!==tin)closeKeyboard()},150));
-$('#tsend').onclick=()=>{const t=tin.value;tin.value='';closeKeyboard();send(t)};
+$('#tsend').onclick=()=>{const t=tin.value;tin.value='';closeKeyboard();route(t)};
 
 // ================= voice: hold to talk, or tap to keep listening =================
 const wave=$('#wave'),bars=[];for(let i=0;i<34;i++){const b=document.createElement('i');wave.appendChild(b);bars.push(b)}
@@ -454,7 +508,7 @@ let active=false,held=false,locked=false,level=0,committed='',partial='',pressT=
 const full=()=>(committed+' '+partial).replace(/\s+/g,' ').trim();
 function animWave(){if(!active)return;const t=performance.now()/1000;bars.forEach((b,i)=>{b.style.height=(5+Math.min(30,(5+level*26)*Math.abs(Math.sin(t*7+i*.6)*Math.sin(t*2.3+i*.23))*1.4))+'px'});requestAnimationFrame(animWave)}
 function ui(on){$('#voice').classList.toggle('on',on);mic.classList.toggle('on',on);mic.classList.toggle('lock',on&&locked)}
-function label(){$('#vl').textContent=(locked?'● Listening — tap mic when done':'● Listening — release to send')+' · '+(S.settings.voice==='ml-IN'?'മലയാളം':'English')}
+function label(){$('#vl').textContent=(locked?'● Listening — tap mic when done':'● Listening — release to '+(inMode()==='me'?'add':'send'))+' · '+(inMode()==='me'?'to your page':'to Claude')+' · '+(S.settings.voice==='ml-IN'?'മലയാളം':'English')}
 function listen(){partial='';if(B)B.startListening(S.settings.voice);else if(rec){rec.lang=S.settings.voice;try{rec.start()}catch(e){}}else V.error('unavailable')}
 if(!B&&(window.SpeechRecognition||window.webkitSpeechRecognition)){const R=window.SpeechRecognition||window.webkitSpeechRecognition;rec=new R();rec.interimResults=true;rec.continuous=true;
  rec.onresult=e=>{let s='';for(const r of e.results)s+=r[0].transcript;V.partial(s);level=.6};rec.onerror=e=>V.error(e.error);rec.onend=()=>V.final(partial)}
@@ -470,11 +524,11 @@ window.kathaVoice=V={
   done()}
 };
 function reset(){clearTimeout(waitT);active=false;held=false;locked=false;finishing=false;ui(false)}
-function done(){const t=full();reset();committed='';partial='';if(t)send(t);else toast("Didn't catch anything")}
-function begin(){if(busy)return;if(!hasKey()){keySheet();return}
+function done(){const t=full();reset();committed='';partial='';if(t)route(t);else toast("Didn't catch anything")}
+function begin(){if(busy)return;if(inMode()==='claude'&&!hasKey()){keySheet();return}
  committed='';partial='';finishing=false;active=true;level=0;vt.textContent=S.settings.voice==='ml-IN'?'പറയൂ… e.g. “chuttum kaadu aanu…”':'Speak… e.g. “it’s raining, Alina stands at the door”';vt.classList.add('dim');
  label();ui(true);animWave();if(navigator.vibrate)navigator.vibrate(15);listen()}
-function finish(){if(!active)return;finishing=true;$('#vl').textContent='● Sending to Claude…';
+function finish(){if(!active)return;finishing=true;$('#vl').textContent=inMode()==='me'?'● Adding…':'● Sending to Claude…';
  if(B)B.stopListening();else if(rec)rec.stop();waitT=setTimeout(()=>{if(active)done()},3500)}
 mic.addEventListener('pointerdown',e=>{e.preventDefault();if(busy)return;try{mic.setPointerCapture(e.pointerId)}catch(_){}
  if(active&&locked){locked=false;finish();return}
