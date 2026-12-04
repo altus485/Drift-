@@ -1,0 +1,56 @@
+name: Build Katha
+
+on:
+  push:
+    branches: [main]
+    paths: ['katha/**', '*.gradle', 'gradle/**', '.github/workflows/katha.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Restore private upload key from secrets
+        env:
+          KEYSTORE_B64: ${{ secrets.DRIFT_KEYSTORE_B64 }}
+        run: |
+          if [ -n "$KEYSTORE_B64" ]; then echo "$KEYSTORE_B64" | base64 -d > app/upload.keystore; echo "Upload key found"; else echo "No upload key secret: using debug key"; fi
+
+      - name: Build Katha APK and AAB
+        env:
+          DRIFT_STORE_PASSWORD: ${{ secrets.DRIFT_STORE_PASSWORD }}
+          DRIFT_KEY_ALIAS: ${{ secrets.DRIFT_KEY_ALIAS }}
+          DRIFT_KEY_PASSWORD: ${{ secrets.DRIFT_KEY_PASSWORD }}
+        run: |
+          chmod +x gradlew
+          ./gradlew :katha:assembleRelease :katha:bundleRelease --no-daemon
+          cp katha/build/outputs/apk/release/katha-release.apk Katha.apk
+          cp katha/build/outputs/bundle/release/katha-release.aab Katha.aab
+          rm -f app/upload.keystore
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Katha-build-${{ github.run_number }}
+          path: |
+            Katha.apk
+            Katha.aab
+
+      - name: Publish as a release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: katha-v1.0.${{ github.run_number }}
+          name: Katha 1.0.${{ github.run_number }}
+          body: "Katha.apk = install directly on your phone. Katha.aab = upload to Google Play Console."
+          files: |
+            Katha.apk
+            Katha.aab

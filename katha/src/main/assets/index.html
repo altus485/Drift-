@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="ml"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Katha</title>
+<style>
+@font-face{font-family:'DM Sans';src:url('fonts/DMSans.ttf') format('truetype');font-weight:100 1000}
+@font-face{font-family:'Lora';font-style:italic;src:url('fonts/Lora-Italic.ttf') format('truetype');font-weight:400 700}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;background:#17161c;color:#f4efe6;font-family:'DM Sans','Noto Sans Malayalam',system-ui,sans-serif;-webkit-user-select:none;user-select:none}
+button{font:inherit;color:inherit;background:none;border:0}
+input,textarea{font:inherit;-webkit-user-select:text;user-select:text}
+.scr{position:fixed;inset:0;display:none;flex-direction:column}
+.scr.on{display:flex}
+/* home */
+.top{display:flex;align-items:center;padding:16px 18px 8px;gap:10px}
+.top .t{font-family:'Lora',serif;font-style:italic;font-size:34px;flex:1}
+.icon{width:42px;height:42px;border-radius:50%;background:#24222b;display:flex;align-items:center;justify-content:center;font-size:19px;color:#cfc6dc;flex-shrink:0}
+#plist{flex:1;overflow-y:auto;padding:8px 16px 110px}
+.pcard{border-radius:20px;background:#24222b;padding:16px 18px;margin-bottom:10px}
+.pcard .n{font-size:19px;font-weight:600}
+.pcard .m{font-size:13px;color:#9a90aa;margin-top:4px}
+.pcard .x{font-size:14px;color:#cfc6dc;margin-top:8px;line-height:1.45;max-height:2.9em;overflow:hidden}
+.big{position:fixed;left:16px;right:16px;bottom:22px;height:58px;border-radius:29px;background:linear-gradient(140deg,#ffcf7a,#ff8f6b);color:#2a1f1a;font-size:18px;font-weight:700}
+.welcome{color:#b9aec9;font-size:16px;line-height:1.6;text-align:center;margin:40px 12px}
+.welcome b{color:#f4efe6}
+.keycard{border-radius:20px;background:#2a2533;box-shadow:0 0 0 1px rgba(124,92,255,.45);padding:16px 18px;margin-bottom:14px;font-size:15px;line-height:1.5;color:#e8e1f5}
+.keycard b{color:#fff}
+.keycard button{margin-top:10px;background:#7c5cff;color:#fff;border-radius:16px;padding:9px 16px;font-weight:600;font-size:15px}
+/* project */
+.ptop{display:flex;align-items:center;padding:12px 12px 4px;gap:8px}
+.ptop .t{flex:1;font-size:19px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chips{display:flex;gap:8px;padding:4px 16px 8px;overflow-x:auto}
+.chip{flex-shrink:0;padding:7px 13px;border-radius:15px;font-size:13.5px;font-weight:600;background:#24222b;color:#cfc6dc;white-space:nowrap}
+.chip.on{background:#f4efe6;color:#17161c}
+#scenes{display:flex;gap:6px;padding:0 16px 8px;overflow-x:auto}
+#scenes .chip{background:none;box-shadow:inset 0 0 0 1px #3a3446}
+#scenes .chip.on{background:#3a3446;color:#fff;box-shadow:none}
+#pagewrap{flex:1;overflow-y:auto;padding:0 14px 150px}
+#page{border-radius:20px;background:#fbf8f1;color:#1d1c22;padding:24px 20px 28px;min-height:58vh;font-size:16.5px;line-height:1.6;-webkit-user-select:text;user-select:text}
+#page.sp{font-family:'Courier New',Courier,monospace,'Noto Sans Malayalam'}
+#page.ml{font-family:'Noto Sans Malayalam','Noto Serif Malayalam',serif}
+#page .hint{font-family:'DM Sans';color:#a59d92;text-align:center;margin-top:16vh;line-height:1.7;font-size:16px}
+#page .ln{margin-bottom:14px;white-space:pre-wrap;word-wrap:break-word}
+#page .sh{font-weight:700;text-transform:uppercase;margin-top:6px}
+#page .cue{text-align:center;font-weight:700;margin:0 0 0;text-transform:uppercase}
+#page .par{text-align:center;font-style:italic;margin:0;color:#4a4652}
+#page .dlg{margin:0 8% 14px}
+#page .h2{font-weight:700;font-size:18px;margin-top:8px}
+#page .bul{padding-left:18px;position:relative;margin-bottom:8px}
+#page .bul::before{content:'•';position:absolute;left:2px}
+#page del{color:#c8553d;text-decoration:line-through;text-decoration-thickness:2px}
+#page ins{text-decoration:none;background:rgba(255,196,90,.55);border-radius:3px;transition:background 2s}
+#page.settled ins{background:rgba(255,196,90,0)}
+#page.settled del{display:none}
+#page .gone{display:none}
+#page.showdel .gone{display:block}
+#changes{display:none;margin:10px 4px 0;font-size:13px;color:#b9aec9;align-items:center;gap:10px}
+#changes.on{display:flex}
+#changes button{color:#ffbe6e;font-weight:600}
+#writing{display:none;margin:10px 6px 0;font-size:14px;font-weight:600;color:#b8a6ff;align-items:center;gap:8px}
+#writing.on{display:flex}
+#writing i{width:9px;height:9px;border-radius:50%;background:#7c5cff;animation:bl 1s infinite}
+@keyframes bl{50%{opacity:.25}}
+#reply{display:none;margin-top:12px;border-radius:20px;background:#2a2533;padding:14px 16px;box-shadow:0 0 0 1px rgba(124,92,255,.4)}
+#reply.on{display:block}
+#reply .who{font-size:12px;color:#b8a6ff;font-weight:700;letter-spacing:.5px;margin-bottom:5px}
+#reply .msg{font-size:16px;line-height:1.45}
+#reply .opts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+#reply .opts button{padding:8px 13px;border-radius:15px;font-size:14px;font-weight:600;background:#3a3446;color:#e8e1f5;text-align:left}
+#reply .opts button:first-child{background:#7c5cff;color:#fff}
+#youSaid{display:none;margin:12px 4px 0;font-size:14px;color:#9a90aa;line-height:1.45}
+#youSaid.on{display:block}
+#youSaid b{color:#cfc6dc;font-weight:600}
+#cost{font-size:12px;color:#6f6880;text-align:center;margin-top:14px}
+/* bottom */
+#pbar{position:fixed;left:0;right:0;bottom:0;padding:10px 16px 18px;display:flex;align-items:center;justify-content:space-between;background:linear-gradient(180deg,rgba(23,22,28,0),#17161c 30%);z-index:5}
+#mic{position:relative;width:74px;height:74px;border-radius:50%;background:linear-gradient(140deg,#ffcf7a,#ff8f6b);display:flex;align-items:center;justify-content:center;touch-action:none;transition:transform .15s}
+#mic.on{transform:scale(1.12)}
+#mic.lock{background:#ff6b5a}
+#mic .ring{position:absolute;inset:0;border-radius:50%;border:2px solid #ffbe6e;opacity:0}
+#mic.on .ring{animation:ring 1.1s ease-out infinite}
+#mic.on .ring.b{animation-delay:.55s}
+@keyframes ring{from{opacity:1;transform:scale(1)}to{opacity:0;transform:scale(2)}}
+#mic:disabled{opacity:.4}
+#tbar{position:fixed;left:12px;right:12px;bottom:14px;display:none;gap:8px;align-items:flex-end;z-index:6}
+#tbar.on{display:flex}
+#tin{flex:1;min-height:52px;max-height:30vh;border-radius:24px;border:0;outline:0;background:#24222b;color:#f4efe6;padding:14px 18px;font-size:16.5px;resize:none;box-shadow:inset 0 0 0 1px #3a3446}
+#tsend{width:52px;height:52px;border-radius:50%;background:#7c5cff;color:#fff;font-size:22px;flex-shrink:0}
+#voice{position:fixed;left:14px;right:14px;bottom:108px;border-radius:22px;background:#24222b;padding:14px 18px;z-index:6;box-shadow:0 0 0 1px rgba(255,190,110,.3),0 20px 50px rgba(0,0,0,.5);opacity:0;transform:translateY(16px);pointer-events:none;transition:opacity .2s,transform .2s}
+#voice.on{opacity:1;transform:none}
+#voice .l{font-size:12px;color:#ffbe6e;letter-spacing:1px;text-transform:uppercase}
+#wave{display:flex;gap:4px;align-items:center;height:36px;margin:6px 0}
+#wave i{display:block;flex:1;max-width:5px;border-radius:3px;background:#ffbe6e;height:5px}
+#vt{font-size:17px;line-height:1.4;max-height:30vh;overflow-y:auto}
+#vt.dim{color:#8a8296}
+/* sheet & toast */
+#shade{position:fixed;inset:0;background:rgba(0,0,0,.5);opacity:0;pointer-events:none;transition:opacity .2s;z-index:8}
+#shade.on{opacity:1;pointer-events:auto}
+#sheet{position:fixed;left:0;right:0;bottom:0;background:#201e27;border-radius:24px 24px 0 0;padding:10px 20px 26px;z-index:9;transform:translateY(105%);transition:transform .28s cubic-bezier(.3,1.1,.5,1);max-height:88vh;overflow-y:auto}
+#sheet.on{transform:none}
+#sheet .grab{width:40px;height:5px;border-radius:3px;background:#3a3446;margin:0 auto 12px}
+#sheet h3{font-size:19px;margin-bottom:4px}
+#sheet .sub{font-size:14px;color:#9a90aa;margin-bottom:12px;line-height:1.5}
+#sheet label{display:block;font-size:13px;color:#9a90aa;margin:14px 0 6px;font-weight:600}
+#sheet input[type=text],#sheet input[type=password]{width:100%;height:48px;border-radius:14px;border:0;outline:0;background:#2c2935;color:#f4efe6;padding:0 14px;font-size:16px}
+#sheet .seg{display:flex;flex-wrap:wrap;gap:8px}
+#sheet .seg button{padding:9px 14px;border-radius:14px;background:#2c2935;font-size:14.5px;font-weight:600;color:#cfc6dc}
+#sheet .seg button.on{background:#f4efe6;color:#17161c}
+#sheet .opt{display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:14px 4px;border-top:1px solid #2c2935;font-size:16.5px}
+#sheet .opt small{display:block;font-size:13px;color:#9a90aa}
+#sheet .opt.red{color:#ff7a66}
+#sheet .go{width:100%;height:52px;border-radius:26px;background:#7c5cff;color:#fff;font-weight:700;font-size:17px;margin-top:18px}
+#sheet .note{font-size:13px;color:#9a90aa;line-height:1.5;margin-top:10px}
+#sheet a{color:#b8a6ff}
+#sheet textarea{width:100%;min-height:140px;border-radius:14px;border:0;outline:0;background:#2c2935;color:#f4efe6;padding:12px 14px;font-size:15px;line-height:1.5}
+#toast{position:fixed;left:50%;top:18px;transform:translate(-50%,-10px);background:#f4efe6;color:#17161c;font-size:14px;font-weight:500;padding:11px 16px;border-radius:20px;opacity:0;transition:opacity .25s,transform .25s;z-index:10;max-width:92vw;text-align:center;pointer-events:none}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+</style></head>
+<body>
+<!-- HOME -->
+<div class="scr on" id="home">
+ <div class="top"><div class="t">Katha</div><button class="icon" id="setBtn">⚙</button></div>
+ <div id="plist"></div>
+ <button class="big" id="newBtn">+ New story</button>
+</div>
+<!-- PROJECT -->
+<div class="scr" id="proj">
+ <div class="ptop"><button class="icon" id="backBtn">‹</button><div class="t" id="pTitle"></div><button class="icon" id="memBtn" title="Story memory">✦</button><button class="icon" id="moreBtn">⋯</button></div>
+ <div class="chips" id="pchips"></div>
+ <div id="scenes"></div>
+ <div id="pagewrap">
+  <div id="page"></div>
+  <div id="changes"><span id="chgTxt"></span><button id="chgToggle">show removed</button></div>
+  <div id="writing"><i></i><span>Claude is writing…</span></div>
+  <div id="youSaid"></div>
+  <div id="reply"><div class="who">✦ CLAUDE · YOUR WRITING PARTNER</div><div class="msg" id="rmsg"></div><div class="opts" id="ropts"></div></div>
+  <div id="cost"></div>
+ </div>
+ <div id="pbar">
+  <button class="icon" id="undoBtn">↶</button>
+  <button id="mic" aria-label="Hold to speak, tap to keep listening"><span class="ring"></span><span class="ring b"></span>
+   <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#2a1f1a" stroke-width="2.2" stroke-linecap="round"><rect x="9" y="3" width="6" height="12" rx="3" fill="#2a1f1a"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+  <button class="icon" id="kbBtn">⌨</button>
+ </div>
+ <div id="tbar"><textarea id="tin" rows="1" placeholder="Type to Claude… (e.g. make her older)"></textarea><button id="tsend">↑</button></div>
+</div>
+<div id="voice"><div class="l" id="vl">● Listening</div><div id="wave"></div><div id="vt"></div></div>
+<div id="shade"></div><div id="sheet"></div>
+<div id="toast"></div>
+<script>
+(function(){
+'use strict';
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const B=window.Android;
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+
+// ================= storage =================
+let S={v:1,projects:[],settings:{model:'sonnet',voice:'ml-IN',inr:88},cost:{usd:0}};
+function load(){let raw=null;try{raw=B?B.loadData():localStorage.getItem('katha.v1')}catch(e){}
+ try{const r=JSON.parse(raw);if(r&&Array.isArray(r.projects)){S=Object.assign(S,r);S.settings=Object.assign({model:'sonnet',voice:'ml-IN',inr:88},r.settings||{})}}catch(e){}}
+function save(){const j=JSON.stringify(S);try{if(B)B.saveData(j);else localStorage.setItem('katha.v1',j)}catch(e){toast('Could not save!')}}
+let browserKey='';
+const hasKey=()=>B?B.hasKey():!!(browserKey||localStorage.getItem('katha.key'));
+
+// ================= helpers =================
+let tT;function toast(m,ms){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tT);tT=setTimeout(()=>t.classList.remove('on'),ms||2600)}
+function sheet(h){$('#sheet').innerHTML='<div class="grab"></div>'+h;$('#sheet').classList.add('on');$('#shade').classList.add('on')}
+function closeSheet(){$('#sheet').classList.remove('on');$('#shade').classList.remove('on')}
+$('#shade').onclick=closeSheet;
+const MODES={screenplay:'Screenplay',story:'Story',notes:'Notes'};
+const LANGS={ml:'Malayalam',mixed:'Mixed',en:'English'};
+const LANGDESC={ml:'Everything in Malayalam',mixed:'English headings & names, Malayalam text',en:'Everything in English'};
+const MODELS={sonnet:{id:'claude-sonnet-5-5',name:'Sonnet 5.5',in:2,out:10,desc:'Fast and very good — recommended'},opus:{id:'claude-opus-5-5',name:'Opus 5.5',in:4,out:20,desc:'Most thoughtful writing, about 2× the cost'}};
+const rupees=usd=>'₹'+(usd*S.settings.inr).toFixed(usd*S.settings.inr<10?2:0);
+
+// ================= home =================
+let P=null,SC=null; // current project, scene
+function show(id){$$('.scr').forEach(s=>s.classList.toggle('on',s.id===id))}
+function drawHome(){
+ let h='';
+ if(!hasKey())h+=`<div class="keycard"><b>Connect Claude first.</b><br>Katha uses your own Claude API key so Claude can write with you. It takes 2 minutes.<br><button id="keyGo">Add API key</button></div>`;
+ if(!S.projects.length)h+=`<div class="welcome">Start a story, hold the mic and <b>tell it the way you think it</b> — in Malayalam, English, or both.<br><br>Claude writes it up. Say <b>“athu alla…”</b> and it changes only what you asked.</div>`;
+ h+=S.projects.slice().sort((a,b)=>b.updated-a.updated).map(p=>{const first=(p.scenes.find(s=>s.draft)||{}).draft||'';
+  return `<div class="pcard" data-id="${p.id}"><div class="n">${esc(p.title)}</div><div class="m">${MODES[p.mode]} · ${LANGS[p.lang]} · ${p.scenes.length} scene${p.scenes.length>1?'s':''}</div>${first?`<div class="x">${esc(first.replace(/^(##\s*|@)/gm,'').slice(0,160))}</div>`:''}</div>`}).join('');
+ $('#plist').innerHTML=h;
+ $$('.pcard').forEach(c=>c.onclick=()=>openProject(c.dataset.id));
+ const kg=$('#keyGo');if(kg)kg.onclick=keySheet;
+}
+$('#setBtn').onclick=settingsSheet;
+$('#newBtn').onclick=()=>projectSheet(null);
+
+function segHTML(name,opts,cur){return `<div class="seg" data-name="${name}">`+Object.entries(opts).map(([k,v])=>`<button data-v="${k}" class="${k===cur?'on':''}">${v}</button>`).join('')+'</div>'}
+function bindSeg(state){$$('#sheet .seg').forEach(sg=>sg.querySelectorAll('button').forEach(b=>b.onclick=()=>{sg.querySelectorAll('button').forEach(x=>x.classList.remove('on'));b.classList.add('on');state[sg.dataset.name]=b.dataset.v;const d=$('#langDesc');if(d&&sg.dataset.name==='lang')d.textContent=LANGDESC[b.dataset.v]}))}
+function projectSheet(p){
+ const st={mode:p?p.mode:'screenplay',lang:p?p.lang:'mixed'};
+ sheet(`<h3>${p?'Story settings':'New story'}</h3><label>Title</label><input type="text" id="ptitle" placeholder="e.g. Kaadu" value="${p?esc(p.title):''}">
+  <label>What are you writing?</label>${segHTML('mode',MODES,st.mode)}
+  <label>Claude writes in</label>${segHTML('lang',LANGS,st.lang)}<div class="note" id="langDesc">${LANGDESC[st.lang]}</div>
+  <button class="go" id="pgo">${p?'Save':'Start writing'}</button>`);
+ bindSeg(st);
+ $('#pgo').onclick=()=>{const title=$('#ptitle').value.trim()||'Untitled story';
+  if(p){p.title=title;p.mode=st.mode;p.lang=st.lang;p.updated=Date.now();save();closeSheet();drawProject();return}
+  const np={id:uid(),title,mode:st.mode,lang:st.lang,memory:'',created:Date.now(),updated:Date.now(),scenes:[newScene(1)]};
+  S.projects.push(np);save();closeSheet();openProject(np.id)};
+ if(!p)setTimeout(()=>$('#ptitle').focus(),300);
+}
+function newScene(n){return {id:uid(),title:'Scene '+n,draft:'',versions:[],chat:[],cost:0}}
+
+// ================= settings & key =================
+function settingsSheet(){
+ const st={model:S.settings.model,voice:S.settings.voice};
+ const hint=B&&B.hasKey()?B.keyHint():(hasKey()?'saved':'');
+ sheet(`<h3>Settings</h3>
+  <label>Claude API key</label><button class="opt" id="kOpt">🔑 <span>${hint?'Key saved (…'+esc(hint)+')':'Add your API key'}<small>${hint?'tap to change':'needed for Claude to write'}</small></span></button>
+  <label>Claude model</label>${segHTML('model',Object.fromEntries(Object.entries(MODELS).map(([k,v])=>[k,v.name])),st.model)}<div class="note">${MODELS.sonnet.name}: ${MODELS.sonnet.desc}.<br>${MODELS.opus.name}: ${MODELS.opus.desc}.</div>
+  <label>Voice language (what you speak)</label>${segHTML('voice',{'ml-IN':'മലയാളം','en-IN':'English (India)'},st.voice)}
+  <div class="note">Tip: Malayalam voice also catches English words you mix in.</div>
+  <label>Spent on Claude so far</label><div class="note" style="font-size:15px;color:#f4efe6">${rupees(S.cost.usd)} &nbsp;<span style="color:#9a90aa">($${S.cost.usd.toFixed(3)}, at ₹${S.settings.inr}/$)</span></div>
+  <button class="go" id="sgo">Done</button>`);
+ bindSeg(st);$('#kOpt').onclick=keySheet;
+ $('#sgo').onclick=()=>{S.settings.model=st.model;S.settings.voice=st.voice;save();closeSheet();if(P)drawProject()};
+}
+function keySheet(){
+ sheet(`<h3>Connect Claude</h3><div class="sub">Katha talks to Claude with your own API key. Usage is prepaid and billed by Anthropic (a scene edit is usually around ₹1–3).</div>
+  <div class="note" style="font-size:14px;color:#e8e1f5;line-height:1.7">1. Open <a href="#" id="conLink">console.anthropic.com</a> and sign in<br>2. Billing → add credits (minimum $5)<br>3. API Keys → Create key → copy it<br>4. Paste it below</div>
+  <label>API key</label><input type="password" id="kin" placeholder="sk-ant-…" autocomplete="off">
+  <button class="go" id="kgo">Save key</button>
+  <div class="note">The key is stored only on this phone and sent only to Anthropic.</div>`);
+ $('#conLink').onclick=e=>{e.preventDefault();if(B)B.openUrl('https://console.anthropic.com/settings/keys');else window.open('https://console.anthropic.com/settings/keys')};
+ $('#kgo').onclick=()=>{const k=$('#kin').value.trim();if(!/^sk-ant-/.test(k)){toast('That doesn’t look like a Claude key (starts with sk-ant-)');return}
+  if(B)B.setKey(k);else{browserKey=k;localStorage.setItem('katha.key',k)}closeSheet();toast('Key saved ✓');drawHome();if(P)drawProject()};
+}
+
+// ================= project =================
+function openProject(id){P=S.projects.find(p=>p.id===id);if(!P)return;SC=P.scenes[P.scenes.length-1];lastDiff=null;show('proj');drawProject()}
+$('#backBtn').onclick=()=>{stopAll();P=null;show('home');drawHome()};
+function drawProject(){
+ $('#pTitle').textContent=P.title;
+ $('#pchips').innerHTML=`<button class="chip on" id="cMode">${MODES[P.mode]}</button><button class="chip" id="cLang">✍ ${LANGS[P.lang]}</button><button class="chip" id="cVoice">🎙 ${S.settings.voice==='ml-IN'?'മലയാളം':'English'}</button><button class="chip" id="cModel">✦ ${MODELS[S.settings.model].name}</button>`;
+ $('#cMode').onclick=$('#cLang').onclick=()=>projectSheet(P);
+ $('#cVoice').onclick=()=>{S.settings.voice=S.settings.voice==='ml-IN'?'en-IN':'ml-IN';save();drawProject();toast('You’ll speak in '+(S.settings.voice==='ml-IN'?'Malayalam':'English'))};
+ $('#cModel').onclick=settingsSheet;
+ $('#scenes').innerHTML=P.scenes.map(s=>`<button class="chip${s===SC?' on':''}" data-id="${s.id}">${esc(s.title)}</button>`).join('')+'<button class="chip" id="addScene">+ Scene</button>';
+ $$('#scenes .chip[data-id]').forEach(b=>b.onclick=()=>{SC=P.scenes.find(s=>s.id===b.dataset.id);lastDiff=null;drawProject()});
+ $('#addScene').onclick=()=>{const s=newScene(P.scenes.length+1);P.scenes.push(s);SC=s;lastDiff=null;save();drawProject();toast('New scene — Claude remembers the story so far')};
+ drawPage();drawReply();
+ $('#undoBtn').disabled=!SC.versions.length;$('#undoBtn').style.opacity=SC.versions.length?1:.35;
+ $('#cost').textContent=SC.cost?`This scene: ${rupees(SC.cost)} · total ${rupees(S.cost.usd)}`:'';
+}
+// ---------- draft rendering (with diff) ----------
+let lastDiff=null; // {old,new}
+function lineKind(raw,prevKind,mode){
+ const t=raw.trim();
+ if(!t)return 'blank';
+ if(/^##\s*/.test(t))return mode==='notes'?'h2':'sh';
+ if(mode==='screenplay'){
+  if(/^@/.test(t))return 'cue';
+  if(/^\(.*\)$/.test(t)&&(prevKind==='cue'||prevKind==='dlg'||prevKind==='par'))return 'par';
+  if(prevKind==='cue'||prevKind==='par'||prevKind==='dlg')return 'dlg';
+ }
+ if(mode==='notes'&&/^[-*•]\s+/.test(t))return 'bul';
+ return 'act';
+}
+const strip=(t,k)=>k==='sh'||k==='h2'?t.trim().replace(/^##\s*/,''):k==='cue'?t.trim().replace(/^@/,''):k==='bul'?t.trim().replace(/^[-*•]\s+/,''):t.trim();
+function tok(s){return s.match(/\s+|[^\s]+/g)||[]}
+function lcs(a,b,eq){const n=a.length,m=b.length;if(n*m>4e6)return null;const dp=Array.from({length:n+1},()=>new Uint16Array(m+1));
+ for(let i=n-1;i>=0;i--)for(let j=m-1;j>=0;j--)dp[i][j]=eq(a[i],b[j])?dp[i+1][j+1]+1:Math.max(dp[i+1][j],dp[i][j+1]);
+ const ops=[];let i=0,j=0;while(i<n&&j<m){if(eq(a[i],b[j])){ops.push(['s',a[i],b[j]]);i++;j++}else if(dp[i+1][j]>=dp[i][j+1]){ops.push(['d',a[i]]);i++}else{ops.push(['i',b[j]]);j++}}
+ while(i<n)ops.push(['d',a[i++]]);while(j<m)ops.push(['i',b[j++]]);return ops}
+function wordDiff(a,b){const ops=lcs(tok(a),tok(b),(x,y)=>x===y);if(!ops)return '<ins>'+esc(b)+'</ins>';
+ return ops.map(o=>o[0]==='s'?esc(o[1]):o[0]==='d'?(o[1].trim()?'<del>'+esc(o[1])+'</del>':''):(o[1].trim()?'<ins>'+esc(o[1])+'</ins>':esc(o[1]))).join('')}
+function renderDraft(draft,mode,diffOld){
+ const lines=draft.split('\n');let prev='blank';const kinds=lines.map(l=>{const k=lineKind(l,prev,mode);prev=k==='blank'?'blank':k;return k});
+ let rows=lines.map((l,i)=>({k:kinds[i],html:esc(strip(l,kinds[i]))}));
+ if(diffOld!=null&&diffOld!==draft){
+  const ol=diffOld.split('\n');const ops=lcs(ol,lines,(x,y)=>x===y);
+  if(ops){rows=[];let pendD=[];let ni=0;
+   const flush=()=>{pendD.forEach(d=>{const k=lineKind(d,'blank',mode);if(d.trim())rows.push({k,html:'<del>'+esc(strip(d,k))+'</del>',gone:true})});pendD=[]};
+   for(let x=0;x<ops.length;x++){const o=ops[x];
+    if(o[0]==='d'){pendD.push(o[1]);continue}
+    const k=kinds[ni];
+    if(o[0]==='s'){flush();rows.push({k,html:esc(strip(o[2],k))});ni++;continue}
+    // insert: pair with a pending deleted line for word diff
+    if(pendD.length){const d=pendD.shift();rows.push({k,html:wordDiff(strip(d,lineKind(d,'blank',mode)),strip(o[1],k))})}
+    else rows.push({k,html:o[1].trim()?'<ins>'+esc(strip(o[1],k))+'</ins>':''});
+    ni++}
+   flush()}
+ }
+ return rows.filter(r=>r.k!=='blank').map(r=>`<div class="ln ${r.k}${r.gone?' gone':''}">${r.html||'&nbsp;'}</div>`).join('');
+}
+let settleT;
+function drawPage(){
+ const pg=$('#page');pg.className=(P.mode==='screenplay'&&P.lang==='en'?'sp':'')+(P.lang!=='en'?' ml':'');
+ if(!SC.draft){pg.innerHTML=`<div class="hint">${hasKey()?'Hold the mic and tell your scene.<br>Tap the mic once to keep listening for long narration.':'Add your Claude API key in ⚙ settings to start.'}</div>`;$('#changes').classList.remove('on');return}
+ const d=lastDiff&&lastDiff.scene===SC.id?lastDiff:null;
+ pg.innerHTML=renderDraft(SC.draft,P.mode,d?d.old:null);
+ const ch=$('#changes');
+ if(d&&d.old&&d.old!==SC.draft){const nd=pg.querySelectorAll('del').length,ni=pg.querySelectorAll('ins').length;
+  $('#chgTxt').textContent=`Changed: ${ni} added, ${nd} removed`;ch.classList.add('on');pg.classList.add('showdel');
+  $('#chgToggle').textContent='hide removed';
+  $('#chgToggle').onclick=()=>{const s=pg.classList.toggle('showdel');pg.classList.toggle('settled',!s);$('#chgToggle').textContent=s?'hide removed':'show changes'};
+  clearTimeout(settleT);settleT=setTimeout(()=>{pg.classList.remove('showdel');pg.classList.add('settled');$('#chgToggle').textContent='show changes'},9000);
+ }else ch.classList.remove('on');
+}
+function drawReply(){
+ const last=SC.chat[SC.chat.length-1];const you=[...SC.chat].reverse().find(c=>c.w==='you');
+ const ys=$('#youSaid');if(you){ys.innerHTML='You said: <b>'+esc(you.text.length>180?you.text.slice(0,180)+'…':you.text)+'</b>';ys.classList.add('on')}else ys.classList.remove('on');
+ const r=$('#reply');
+ if(last&&last.w==='claude'&&(last.text||(last.opts&&last.opts.length))){$('#rmsg').textContent=last.text||'';
+  $('#ropts').innerHTML=(last.opts||[]).map(o=>`<button>${esc(o)}</button>`).join('');
+  $$('#ropts button').forEach(b=>b.onclick=()=>send(b.textContent));r.classList.add('on')}
+ else r.classList.remove('on');
+}
+$('#undoBtn').onclick=()=>{if(!SC.versions.length)return;const prev=SC.versions.pop();lastDiff={scene:SC.id,old:SC.draft};SC.draft=prev;SC.chat.push({w:'claude',text:'Undone — back to the previous version.'});save();drawProject();toast('Undone')};
+$('#moreBtn').onclick=()=>{
+ sheet(`<h3>${esc(P.title)}</h3><div class="sub">${esc(SC.title)} · ${(SC.draft.match(/\S+/g)||[]).length} words</div>
+  <button class="opt" id="oCopy">⧉ <span>Copy this scene<small>to paste anywhere</small></span></button>
+  <button class="opt" id="oExp">⤓ <span>Export whole story<small>text file in Downloads/Katha${P.mode==='screenplay'?' (+ Fountain screenplay file)':''}</small></span></button>
+  <button class="opt" id="oRen">✎ <span>Rename scene</span></button>
+  <button class="opt" id="oSet">⚙ <span>Story settings<small>title, type, language</small></span></button>
+  <button class="opt red" id="oDelS">✕ <span>Delete this scene</span></button>
+  <button class="opt red" id="oDelP">✕ <span>Delete whole story</span></button>`);
+ $('#oCopy').onclick=()=>{const t=plain(SC.draft,P.mode);if(B)B.copyText(t);else navigator.clipboard&&navigator.clipboard.writeText(t);closeSheet();toast('Copied')};
+ $('#oExp').onclick=()=>{closeSheet();exportStory()};
+ $('#oSet').onclick=()=>projectSheet(P);
+ $('#oRen').onclick=()=>{sheet(`<h3>Rename scene</h3><input type="text" id="rn" value="${esc(SC.title)}"><button class="go" id="rgo">Save</button>`);$('#rgo').onclick=()=>{SC.title=$('#rn').value.trim()||SC.title;save();closeSheet();drawProject()}};
+ $('#oDelS').onclick=()=>{if(P.scenes.length===1){SC.draft='';SC.versions=[];SC.chat=[];}else{P.scenes=P.scenes.filter(s=>s!==SC);SC=P.scenes[P.scenes.length-1]}save();closeSheet();drawProject();toast('Scene deleted')};
+ $('#oDelP').onclick=()=>{sheet(`<h3>Delete “${esc(P.title)}”?</h3><div class="sub">All scenes will be removed from this phone. This can’t be undone.</div><button class="go" id="dgo" style="background:#c8553d">Delete story</button>`);
+  $('#dgo').onclick=()=>{S.projects=S.projects.filter(p=>p!==P);P=null;save();closeSheet();show('home');drawHome()}};
+};
+$('#memBtn').onclick=()=>{
+ sheet(`<h3>Story memory</h3><div class="sub">What Claude remembers about this story — characters, places, tone. Claude updates it as you write; you can edit it too.</div><textarea id="memT">${esc(P.memory||'')}</textarea><button class="go" id="mgo">Save</button>`);
+ $('#mgo').onclick=()=>{P.memory=$('#memT').value.trim();save();closeSheet();toast('Memory saved')};
+};
+function plain(d,mode){return d.split('\n').map(l=>l.replace(/^##\s*/,'').replace(/^@/,'')).join('\n')}
+function fountain(d){return d.split('\n').map(l=>{const t=l.trim();if(/^##\s*/.test(t)){const h=t.replace(/^##\s*/,'');return /^(INT|EXT|EST|INT\.?\/EXT|I\/E)[.\s]/i.test(h)?h.toUpperCase():'.'+h}if(/^@/.test(t)){const n=t.slice(1);return /^[A-Za-z0-9 ._'-]+$/.test(n)?n.toUpperCase():t}return l}).join('\n')}
+function exportStory(){
+ const body=P.scenes.filter(s=>s.draft).map(s=>`=== ${s.title} ===\n\n${plain(s.draft,P.mode)}\n`).join('\n');
+ if(!body){toast('Nothing written yet');return}
+ const head=`${P.title}\n${MODES[P.mode]} · written with Katha\n\n`;
+ const safe=P.title.replace(/[^\p{L}\p{N} _-]/gu,'').trim()||'Katha story';
+ saveFile(safe+'.txt',head+body,'text/plain');
+ if(P.mode==='screenplay')setTimeout(()=>saveFile(safe+'.fountain','Title: '+P.title+'\n\n'+P.scenes.filter(s=>s.draft).map(s=>fountain(s.draft)).join('\n\n'),'text/plain',true),400);
+}
+function saveFile(name,text,mime,quiet){
+ const b64=btoa(unescape(encodeURIComponent(text)));
+ if(B){const ok=B.exportFile(name,b64,mime,!quiet);if(!quiet)toast(ok?'Saved in Downloads/Katha':'Could not save the file')}
+ else{const a=document.createElement('a');a.href='data:'+mime+';charset=utf-8;base64,'+b64;a.download=name;document.body.appendChild(a);a.click();a.remove();if(!quiet)toast('Downloaded '+name)}
+}
+
+// ================= Claude =================
+const SYS_BASE=`You are Katha, a skilled, warm co-writer working with a Malayali writer on stories and films. The writer thinks out loud by voice. What they say arrives as speech-to-text: it may be Malayalam script, Manglish (Malayalam in English letters, e.g. "chuttum kaadu aanu"), English, or a mix, with filler words and recognition mistakes. Understand the meaning, not the exact words.
+
+Every turn you get the story memory, the current draft of the scene, recent conversation, and what the writer just said. Decide what they want:
+1. NARRATION (describing what happens, who, where): weave it into the draft in proper form. Continue from where the draft ends unless they clearly mean another place.
+2. CORRECTION ("athu alla", "not like that", "change…", "make her…", "remove…"): change ONLY what they asked. Keep every other word of the draft exactly as it is.
+3. DISCUSSION or a question to you ("what do you think", "enthu cheyyam"): answer in "reply" and return the draft unchanged.
+4. If they pick one of your suggested options, apply it.
+
+Their vision comes first. Do not invent major events, characters or twists they didn't say. You may add small concrete sensory details and tighten wording, like a good editor. Keep their characters' names exactly. Write vividly but simply; no purple prose. Never lecture or moralise.
+
+"reply": usually empty or one short line. Only when it truly helps, ask ONE sharp story question or offer ONE idea, with at most 2 short "options" the writer can tap (each under 8 words, the first being the suggestion). Write "reply" and "options" in the same language mix the writer used (Manglish → reply in simple Manglish or English).
+
+"memory": the updated story memory — characters (name, age, look, wants), relationships, places, time period, tone, and key facts so far. Max 150 words, terse notes. Keep earlier facts unless the writer changed them.
+
+Always respond by calling update_draft with the FULL draft text.`;
+const MODE_RULES={
+ screenplay:`FORM: screenplay, using this simple markup, one element per line, blank line between elements:
+## EXT. LOCATION – TIME        (scene heading line starts with "## ")
+Action lines: present tense, short, visual. Introduce a character's first appearance with their name in CAPITALS and age, e.g. ALINA (20s).
+@ALINA                         (character cue line starts with "@")
+(quietly)                      (optional parenthetical on its own line in brackets)
+Dialogue line(s) right after the cue, no blank line between cue and dialogue.
+Leave a blank line after each dialogue block.`,
+ story:`FORM: prose story. Paragraphs separated by blank lines. Past tense unless the writer narrates in present. Dialogue inside quotes within paragraphs. Show, don't tell.`,
+ notes:`FORM: organised thinking notes. Use "## " for short section headings (e.g. Characters, Plot idea, Questions) and "- " bullet lines. Capture the writer's ideas faithfully and clearly; group related thoughts; keep their open questions as questions.`};
+const LANG_RULES={
+ ml:`LANGUAGE: write the whole draft in Malayalam script — natural, literary Malayalam for description; dialogue in the spoken register the writer uses. Scene headings also in Malayalam (e.g. ## പുറം. കാട്ടിലെ തുറസ്സ് – രാത്രി); character cues in Malayalam (e.g. @അലീന).`,
+ mixed:`LANGUAGE: scene headings and character cues in English capitals (## EXT. FOREST CLEARING – NIGHT, @ALINA), and character names in English letters wherever they appear. All description and dialogue in Malayalam script. In story or notes form: Malayalam script, keeping English words the writer naturally uses.`,
+ en:`LANGUAGE: write the draft in English. Keep Malayalam names, places and culturally specific words as they are (e.g. chechi, tharavadu, kaavu), without translating them.`};
+const TOOL={name:'update_draft',description:'Return the full updated draft of the current scene, plus an optional short reply to the writer.',
+ input_schema:{type:'object',properties:{
+  draft:{type:'string',description:'The FULL scene draft after this turn, in the required markup and language.'},
+  reply:{type:'string',description:'Optional short message to the writer (often empty).'},
+  options:{type:'array',items:{type:'string'},maxItems:2,description:'Optional tappable choices for the reply question.'},
+  memory:{type:'string',description:'Updated story memory, max 150 words.'}},required:['draft','memory']}};
+const pending={};
+window.kathaApi={done(id,code,body){const p=pending[id];if(!p)return;delete pending[id];p(code,body)}};
+function callClaude(body){return new Promise(res=>{
+ if(B){const id=uid();pending[id]=(code,b)=>res({code,body:b});B.claude(JSON.stringify(body),id);return}
+ fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':browserKey||localStorage.getItem('katha.key')||'','anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify(body)})
+  .then(r=>r.text().then(t=>res({code:r.status,body:t}))).catch(e=>res({code:-1,body:String(e)}))})}
+let busy=false;
+async function send(text){
+ text=(text||'').trim();if(!text||busy)return;
+ if(!hasKey()){keySheet();return}
+ busy=true;$('#mic').disabled=true;$('#tsend').disabled=true;
+ const proj=P,scene=SC;
+ scene.chat.push({w:'you',text});drawReply();$('#reply').classList.remove('on');$('#writing').classList.add('on');
+ $('#pagewrap').scrollTo({top:$('#pagewrap').scrollHeight,behavior:'smooth'});
+ const others=proj.scenes.filter(s=>s!==scene&&s.draft).map(s=>`[${s.title}] `+plain(s.draft,proj.mode).replace(/\s+/g,' ').slice(0,600)).join('\n');
+ const recent=scene.chat.slice(-9,-1).filter(c=>c.w==='you'||c.text||(c.opts&&c.opts.length)).map(c=>(c.w==='you'?'Writer: ':'Katha: ')+c.text+(c.opts&&c.opts.length?' [options: '+c.opts.join(' | ')+']':'')).join('\n');
+ const user=`<story_title>${proj.title}</story_title>
+<story_memory>
+${proj.memory||'(nothing yet)'}
+</story_memory>
+${others?`<other_scenes>\n${others}\n</other_scenes>\n`:''}<current_scene title="${scene.title}">
+${scene.draft||'(empty — this is the start of the scene)'}
+</current_scene>
+${recent?`<recent_conversation>\n${recent}\n</recent_conversation>\n`:''}<writer_said>
+${text}
+</writer_said>`;
+ const M=MODELS[S.settings.model];
+ const body={model:M.id,max_tokens:6000,system:SYS_BASE+'\n\n'+MODE_RULES[proj.mode]+'\n\n'+LANG_RULES[proj.lang],tools:[TOOL],tool_choice:{type:'tool',name:'update_draft'},messages:[{role:'user',content:user}]};
+ const r=await callClaude(body);
+ busy=false;$('#mic').disabled=false;$('#tsend').disabled=false;$('#writing').classList.remove('on');
+ let data=null;try{data=JSON.parse(r.body)}catch(e){}
+ if(r.code!==200||!data){
+  const msg=data&&data.error&&data.error.message?data.error.message:String(r.body||'').slice(0,140);
+  let human=r.code===401?'Your API key was rejected. Check it in ⚙ settings.':r.code===402||/credit|balance/i.test(msg)?'Your Claude credit balance is empty. Add credits at console.anthropic.com.':r.code===429?'Too many requests — wait a moment and try again.':r.code===529||r.code===503?'Claude is busy right now. Try again in a minute.':r.code===-1?'No internet connection?':'Claude error: '+msg;
+  scene.chat.pop();save();
+  if(P===proj&&SC===scene){drawReply();$('#tin').value=text;openKeyboard(false);}
+  toast(human,5000);return}
+ const tu=(data.content||[]).find(c=>c.type==='tool_use');
+ const u=data.usage||{};const usd=((u.input_tokens||0)*M.in+(u.output_tokens||0)*M.out)/1e6;
+ S.cost.usd+=usd;scene.cost=(scene.cost||0)+usd;
+ if(!tu||!tu.input||typeof tu.input.draft!=='string'){scene.chat.push({w:'claude',text:'Sorry — I couldn’t make that change. Try saying it another way.'});save();if(P===proj&&SC===scene)drawProject();return}
+ const inp=tu.input;
+ if(inp.draft.trim()!==scene.draft.trim()){scene.versions.push(scene.draft);if(scene.versions.length>40)scene.versions.shift();lastDiff={scene:scene.id,old:scene.draft};scene.draft=inp.draft.trim()}
+ if(typeof inp.memory==='string'&&inp.memory.trim())proj.memory=inp.memory.trim();
+ scene.chat.push({w:'claude',text:(inp.reply||'').trim(),opts:Array.isArray(inp.options)?inp.options.filter(Boolean).slice(0,2):[]});
+ if(scene.chat.length>60)scene.chat=scene.chat.slice(-60);
+ proj.updated=Date.now();save();
+ if(P===proj&&SC===scene){drawProject();if(navigator.vibrate)navigator.vibrate(12)}
+}
+window.__katha={renderDraft,send,S:()=>S};
+
+// ================= typing =================
+const tin=$('#tin');
+function openKeyboard(focus){$('#tbar').classList.add('on');$('#pbar').style.visibility='hidden';if(focus!==false)tin.focus();autoGrow()}
+function closeKeyboard(){$('#tbar').classList.remove('on');$('#pbar').style.visibility=''}
+function autoGrow(){tin.style.height='auto';tin.style.height=Math.min(tin.scrollHeight,window.innerHeight*.3)+'px'}
+$('#kbBtn').onclick=()=>openKeyboard();
+tin.addEventListener('input',autoGrow);
+tin.addEventListener('blur',()=>setTimeout(()=>{if(!tin.value.trim()&&document.activeElement!==tin)closeKeyboard()},150));
+$('#tsend').onclick=()=>{const t=tin.value;tin.value='';closeKeyboard();send(t)};
+
+// ================= voice: hold to talk, or tap to keep listening =================
+const wave=$('#wave'),bars=[];for(let i=0;i<34;i++){const b=document.createElement('i');wave.appendChild(b);bars.push(b)}
+const mic=$('#mic'),vt=$('#vt');
+let active=false,held=false,locked=false,level=0,committed='',partial='',pressT=0,finishing=false,waitT,rec=null,V;
+const full=()=>(committed+' '+partial).replace(/\s+/g,' ').trim();
+function animWave(){if(!active)return;const t=performance.now()/1000;bars.forEach((b,i)=>{b.style.height=(5+Math.min(30,(5+level*26)*Math.abs(Math.sin(t*7+i*.6)*Math.sin(t*2.3+i*.23))*1.4))+'px'});requestAnimationFrame(animWave)}
+function ui(on){$('#voice').classList.toggle('on',on);mic.classList.toggle('on',on);mic.classList.toggle('lock',on&&locked)}
+function label(){$('#vl').textContent=(locked?'● Listening — tap mic when done':'● Listening — release to send')+' · '+(S.settings.voice==='ml-IN'?'മലയാളം':'English')}
+function listen(){partial='';if(B)B.startListening(S.settings.voice);else if(rec){rec.lang=S.settings.voice;try{rec.start()}catch(e){}}else V.error('unavailable')}
+if(!B&&(window.SpeechRecognition||window.webkitSpeechRecognition)){const R=window.SpeechRecognition||window.webkitSpeechRecognition;rec=new R();rec.interimResults=true;rec.continuous=true;
+ rec.onresult=e=>{let s='';for(const r of e.results)s+=r[0].transcript;V.partial(s);level=.6};rec.onerror=e=>V.error(e.error);rec.onend=()=>V.final(partial)}
+window.kathaVoice=V={
+ partial(t){partial=t;vt.textContent=full();vt.classList.remove('dim');vt.scrollTop=vt.scrollHeight},
+ level(db){level=Math.max(0,Math.min(1,(db+2)/12))},
+ final(t){if(!active)return;committed=(committed+' '+(t||partial||'')).trim();partial='';vt.textContent=committed;
+  if((held||locked)&&!finishing){listen();return} // speaker paused: keep listening
+  done()},
+ error(msg){if(!active)return;
+  if(msg==='askperm'||msg==='unavailable'||msg==='permission'){reset();toast(msg==='askperm'?'Allow the microphone, then try again':msg==='unavailable'?'Voice typing is not available on this phone':'Microphone permission needed',4000);return}
+  partial='';if((held||locked)&&!finishing){setTimeout(()=>{if(active&&(held||locked))listen()},150);return}
+  done()}
+};
+function reset(){clearTimeout(waitT);active=false;held=false;locked=false;finishing=false;ui(false)}
+function done(){const t=full();reset();committed='';partial='';if(t)send(t);else toast("Didn't catch anything")}
+function begin(){if(busy)return;if(!hasKey()){keySheet();return}
+ committed='';partial='';finishing=false;active=true;level=0;vt.textContent=S.settings.voice==='ml-IN'?'പറയൂ… e.g. “chuttum kaadu aanu…”':'Speak… e.g. “it’s raining, Alina stands at the door”';vt.classList.add('dim');
+ label();ui(true);animWave();if(navigator.vibrate)navigator.vibrate(15);listen()}
+function finish(){if(!active)return;finishing=true;$('#vl').textContent='● Sending to Claude…';
+ if(B)B.stopListening();else if(rec)rec.stop();waitT=setTimeout(()=>{if(active)done()},3500)}
+mic.addEventListener('pointerdown',e=>{e.preventDefault();if(busy)return;try{mic.setPointerCapture(e.pointerId)}catch(_){}
+ if(active&&locked){locked=false;finish();return}
+ held=true;pressT=Date.now();begin()});
+mic.addEventListener('pointerup',()=>{if(!held)return;held=false;if(!active)return;
+ if(Date.now()-pressT<450){locked=true;label();ui(true);toast('Keep talking — tap the mic when you’re done');return}
+ finish()});
+mic.addEventListener('pointercancel',()=>{if(held){held=false;if(active&&!locked)finish()}});
+mic.addEventListener('contextmenu',e=>e.preventDefault());
+function stopAll(){if(active){if(B)B.cancelListening();else if(rec)rec.abort();reset()}}
+
+// ================= start =================
+load();drawHome();
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stopAll()});
+})();
+</script>
+</body></html>
