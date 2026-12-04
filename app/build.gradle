@@ -1,0 +1,41 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'app.drift'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId "app.drift"
+        minSdk 26
+        targetSdk 34
+        versionCode 1
+        versionName "1.0"
+    }
+
+    // A fixed key so every new build installs over the old one (your tasks are kept).
+    signingConfigs {
+        drift {
+            storeFile file('drift.keystore')
+            storePassword 'driftapp'
+            keyAlias 'drift'
+            keyPassword 'driftapp'
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig signingConfigs.drift
+        }
+        debug {
+            signingConfig signingConfigs.drift
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
