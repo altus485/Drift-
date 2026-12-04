@@ -365,7 +365,7 @@ Their vision comes first. Do not invent major events, characters or twists they 
 
 "memory": the updated story memory — characters (name, age, look, wants), relationships, places, time period, tone, and key facts so far. Max 150 words, terse notes. Keep earlier facts unless the writer changed them.
 
-Always respond by calling update_draft with the FULL draft text.`;
+You MUST respond by calling the update_draft tool exactly once, with the FULL draft text. Do not answer in plain text.`;
 const MODE_RULES={
  screenplay:`FORM: screenplay, using this simple markup, one element per line, blank line between elements:
 ## EXT. LOCATION – TIME        (scene heading line starts with "## ")
@@ -380,12 +380,12 @@ const LANG_RULES={
  ml:`LANGUAGE: write the whole draft in Malayalam script — natural, literary Malayalam for description; dialogue in the spoken register the writer uses. Scene headings also in Malayalam (e.g. ## പുറം. കാട്ടിലെ തുറസ്സ് – രാത്രി); character cues in Malayalam (e.g. @അലീന).`,
  mixed:`LANGUAGE: scene headings and character cues in English capitals (## EXT. FOREST CLEARING – NIGHT, @ALINA), and character names in English letters wherever they appear. All description and dialogue in Malayalam script. In story or notes form: Malayalam script, keeping English words the writer naturally uses.`,
  en:`LANGUAGE: write the draft in English. Keep Malayalam names, places and culturally specific words as they are (e.g. chechi, tharavadu, kaavu), without translating them.`};
-const TOOL={name:'update_draft',description:'Return the full updated draft of the current scene, plus an optional short reply to the writer.',
- input_schema:{type:'object',properties:{
-  draft:{type:'string',description:'The FULL scene draft after this turn, in the required markup and language.'},
-  reply:{type:'string',description:'Optional short message to the writer (often empty).'},
-  options:{type:'array',items:{type:'string'},maxItems:2,description:'Optional tappable choices for the reply question.'},
-  memory:{type:'string',description:'Updated story memory, max 150 words.'}},required:['draft','memory']}};
+const TOOL={name:'update_draft',strict:true,description:'Always call this exactly once per turn. Returns the full updated draft of the current scene, a short optional reply, tappable options and the story memory.',
+ input_schema:{type:'object',additionalProperties:false,properties:{
+  draft:{type:'string',description:'The FULL scene draft after this turn, in the required markup and language. Unchanged if the writer only asked a question.'},
+  reply:{type:'string',description:'Short message to the writer, or an empty string.'},
+  options:{type:'array',items:{type:'string'},description:'0 to 2 short tappable choices for your question; empty array if none.'},
+  memory:{type:'string',description:'Updated story memory, max 150 words.'}},required:['draft','reply','options','memory']}};
 const pending={};
 window.kathaApi={done(id,code,body){const p=pending[id];if(!p)return;delete pending[id];p(code,body)}};
 function callClaude(body){return new Promise(res=>{
@@ -413,7 +413,7 @@ ${recent?`<recent_conversation>\n${recent}\n</recent_conversation>\n`:''}<writer
 ${text}
 </writer_said>`;
  const M=MODELS[S.settings.model];
- const body={model:M.id,max_tokens:6000,system:SYS_BASE+'\n\n'+MODE_RULES[proj.mode]+'\n\n'+LANG_RULES[proj.lang],tools:[TOOL],tool_choice:{type:'tool',name:'update_draft'},messages:[{role:'user',content:user}]};
+ const body={model:M.id,max_tokens:6000,system:SYS_BASE+'\n\n'+MODE_RULES[proj.mode]+'\n\n'+LANG_RULES[proj.lang],tools:[TOOL],tool_choice:{type:'auto'},messages:[{role:'user',content:user}]};
  const r=await callClaude(body);
  busy=false;$('#mic').disabled=false;$('#tsend').disabled=false;$('#writing').classList.remove('on');
  let data=null;try{data=JSON.parse(r.body)}catch(e){}
@@ -426,7 +426,7 @@ ${text}
  const tu=(data.content||[]).find(c=>c.type==='tool_use');
  const u=data.usage||{};const usd=((u.input_tokens||0)*M.in+(u.output_tokens||0)*M.out)/1e6;
  S.cost.usd+=usd;scene.cost=(scene.cost||0)+usd;
- if(!tu||!tu.input||typeof tu.input.draft!=='string'){scene.chat.push({w:'claude',text:'Sorry — I couldn’t make that change. Try saying it another way.'});save();if(P===proj&&SC===scene)drawProject();return}
+ if(!tu||!tu.input||typeof tu.input.draft!=='string'){const txt=(data.content||[]).filter(c=>c.type==='text').map(c=>c.text).join('\n').trim();scene.chat.push({w:'claude',text:txt?txt.slice(0,600):'Sorry — I couldn’t make that change. Try saying it another way.'});save();if(P===proj&&SC===scene)drawProject();return}
  const inp=tu.input;
  if(inp.draft.trim()!==scene.draft.trim()){scene.versions.push(scene.draft);if(scene.versions.length>40)scene.versions.shift();lastDiff={scene:scene.id,old:scene.draft};scene.draft=inp.draft.trim()}
  if(typeof inp.memory==='string'&&inp.memory.trim())proj.memory=inp.memory.trim();
