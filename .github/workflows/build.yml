@@ -3,6 +3,7 @@ name: Build Drift
 on:
   push:
     branches: [main]
+    paths: ['app/**', '*.gradle', 'gradle/**', '.github/workflows/build.yml']
   workflow_dispatch:
 
 permissions:
@@ -32,7 +33,7 @@ jobs:
           DRIFT_KEY_PASSWORD: ${{ secrets.DRIFT_KEY_PASSWORD }}
         run: |
           chmod +x gradlew
-          ./gradlew assembleRelease bundleRelease --no-daemon
+          ./gradlew :app:assembleRelease :app:bundleRelease --no-daemon
           cp app/build/outputs/apk/release/app-release.apk Drift.apk
           cp app/build/outputs/bundle/release/app-release.aab Drift.aab
           rm -f app/upload.keystore

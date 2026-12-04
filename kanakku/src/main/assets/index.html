@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Kanakku</title>
+<style>
+@font-face{font-family:'DM Sans';src:url('fonts/DMSans.ttf') format('truetype');font-weight:100 1000}
+@font-face{font-family:'Lora';font-style:italic;src:url('fonts/Lora-Italic.ttf') format('truetype');font-weight:400 700}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;background:#f6f1e7;color:#2b2a33;font-family:'DM Sans',system-ui,sans-serif;-webkit-user-select:none;user-select:none}
+button{font:inherit;color:inherit;background:none;border:0}
+#app{position:fixed;inset:0;display:flex;flex-direction:column;background:#f6f1e7}
+header{padding:16px 20px 8px;display:flex;align-items:center}
+header .t{font-family:'Lora',serif;font-style:italic;font-size:32px;flex:1}
+#exportBtn{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:600;color:#2a7f62;background:#e3efe8;border-radius:18px;padding:8px 14px}
+#tabs{margin:4px 16px 10px;height:42px;border-radius:21px;background:#ebe3d4;display:flex;padding:4px;position:relative}
+#tabs button{flex:1;font-size:15px;font-weight:600;color:#8a7f70;position:relative;z-index:1}
+#tabs button.on{color:#2b2a33}
+#tabs .pill{position:absolute;top:4px;bottom:4px;left:4px;width:calc((100% - 8px)/3);border-radius:17px;background:#fffdf8;box-shadow:0 2px 6px rgba(80,60,30,.15);transition:transform .3s cubic-bezier(.6,0,.3,1)}
+#views{flex:1;position:relative;overflow:hidden}
+.view{position:absolute;inset:0;overflow-y:auto;padding:0 16px 130px;transition:transform .3s cubic-bezier(.6,0,.3,1);-webkit-overflow-scrolling:touch}
+.nav{display:flex;align-items:center;justify-content:space-between;margin:2px 0 10px}
+.nav button{width:40px;height:36px;font-size:22px;color:#8a7f70}
+.nav button:disabled{opacity:.25}
+.nav .l{font-size:16px;font-weight:600}
+#tot{border-radius:24px;background:#2b2a33;color:#fbf6ec;padding:18px 22px}
+#tot .l{font-size:14px;color:#bfb4a2}
+#tot .v{font-size:46px;font-weight:700;letter-spacing:-1.3px;margin-top:2px}
+#tot .v span{font-size:26px;font-weight:500;margin-right:3px;color:#e6a77a}
+#tot .s{font-size:13px;color:#bfb4a2;margin-top:2px}
+#entries{margin-top:10px}
+.row{height:58px;display:flex;align-items:center;border-bottom:1px dashed rgba(120,100,70,.25);padding:0 4px}
+.row.new{animation:slide .5s cubic-bezier(.3,1.3,.5,1)}
+@keyframes slide{from{opacity:0;transform:translateX(-30px)}to{opacity:1;transform:none}}
+.row .dot{width:10px;height:10px;border-radius:50%;margin-right:12px;flex-shrink:0}
+.row .n{flex:1;font-size:19px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .tm{font-size:12px;color:#a09482;margin:0 12px}
+.row .a{font-size:19px;font-weight:700;color:#c8553d}
+.empty{text-align:center;color:#a09482;font-size:15px;line-height:1.6;margin-top:36px}
+.empty b{color:#5b5348}
+#mtot .l{font-size:14px;color:#8a7f70}
+#mtot .v{font-size:40px;font-weight:700;letter-spacing:-1px}
+#mtot .s{font-size:13px;color:#a09482}
+#stack{display:flex;height:12px;border-radius:6px;overflow:hidden;margin:12px 0 14px;background:#ebe3d4}
+.cat{border-radius:18px;background:#fffdf8;box-shadow:0 1px 0 rgba(80,60,30,.08);margin-bottom:8px;overflow:hidden;transition:box-shadow .2s}
+.cat.open{box-shadow:0 6px 18px rgba(80,60,30,.15)}
+.cat .top{height:56px;display:flex;align-items:center;padding:0 16px;position:relative}
+.cat .dot{width:12px;height:12px;border-radius:50%;margin-right:12px;flex-shrink:0}
+.cat .n{flex:1;font-size:18px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cat .c{font-size:12px;color:#a09482;margin:0 10px}
+.cat .a{font-size:18px;font-weight:700}
+.cat .bar{position:absolute;left:16px;right:16px;bottom:6px;height:3px;border-radius:2px;background:#efe7d8}
+.cat .bar i{display:block;height:100%;border-radius:2px}
+.cat .sub{display:none;padding:0 16px 10px 40px}
+.cat.open .sub{display:block}
+.cat.open .bar{display:none}
+.cat .sub div{display:flex;justify-content:space-between;font-size:15px;color:#5b5348;height:32px;align-items:center;border-top:1px dashed rgba(120,100,70,.2)}
+#cal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+#cal .h{font-size:12px;color:#a09482;text-align:center;font-weight:600;padding-bottom:2px}
+#cal .c{height:56px;border-radius:12px;padding:5px 6px;font-size:12px;color:#5b5348;position:relative;background:#efe7d8}
+#cal .c.x{background:none}
+#cal .c b{display:block;font-size:13px;font-weight:600}
+#cal .c em{position:absolute;bottom:5px;left:5px;right:3px;font-style:normal;font-size:10.5px;font-weight:700;color:#2b2a33;white-space:nowrap;overflow:hidden}
+#cal .c.today{box-shadow:inset 0 0 0 2px #2b2a33}
+#daysum{margin-top:14px;font-size:14px;color:#8a7f70;line-height:1.7}
+#daysum b{color:#2b2a33}
+#chips{position:fixed;left:16px;right:16px;bottom:94px;display:flex;flex-wrap:wrap;gap:8px;justify-content:center;pointer-events:none;z-index:4}
+.chip{padding:7px 14px;border-radius:16px;font-size:15px;font-weight:600;background:#ebe3d4;animation:pop .3s cubic-bezier(.3,1.6,.5,1)}
+.chip.amt{background:#f6d9cf;color:#c8553d}
+@keyframes pop{from{transform:scale(.6);opacity:0}}
+#bar{position:fixed;left:14px;right:14px;bottom:18px;height:62px;border-radius:31px;background:#fffdf8;box-shadow:0 6px 20px rgba(80,60,30,.18),inset 0 0 0 1.5px #e3d8c5;display:flex;align-items:center;padding:0 7px 0 22px;z-index:5}
+#field{flex:1;min-width:0;height:100%;border:0;outline:0;background:none;font:inherit;font-size:19px;color:#2b2a33;-webkit-user-select:text;user-select:text}
+#field::placeholder{color:#b0a594}
+.rb{width:48px;height:48px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;position:relative}
+#add{background:#c8553d;color:#fff;font-size:28px;font-weight:300;display:none}
+#mic{background:#2b2a33;touch-action:none;transition:transform .15s}
+#mic.on{transform:scale(1.15);background:#c8553d}
+#mic .ring{position:absolute;inset:0;border-radius:50%;border:2px solid #c8553d;opacity:0}
+#mic.on .ring{animation:ring 1.1s ease-out infinite}
+#mic.on .ring.b{animation-delay:.55s}
+@keyframes ring{from{opacity:1;transform:scale(1)}to{opacity:0;transform:scale(2)}}
+#bar.typing #add{display:flex}
+#bar.typing #mic{display:none}
+#voice{position:fixed;left:14px;right:14px;bottom:92px;border-radius:24px;background:#2b2a33;color:#fbf6ec;padding:16px 20px;z-index:6;opacity:0;transform:translateY(16px);pointer-events:none;transition:opacity .2s,transform .2s}
+#voice.on{opacity:1;transform:none}
+#voice .l{font-size:12px;color:#e6a77a;letter-spacing:1px;text-transform:uppercase}
+#wave{display:flex;gap:4px;align-items:center;height:40px;margin:8px 0}
+#wave i{display:block;flex:1;max-width:5px;border-radius:3px;background:#e6a77a;height:5px}
+#vt{font-size:18px;font-weight:500;min-height:24px}
+#vt.dim{color:#8a7f70}
+#shade{position:fixed;inset:0;background:rgba(30,25,20,.35);opacity:0;pointer-events:none;transition:opacity .2s;z-index:8}
+#shade.on{opacity:1;pointer-events:auto}
+#sheet{position:fixed;left:0;right:0;bottom:0;background:#fffdf8;border-radius:26px 26px 0 0;padding:10px 20px 24px;z-index:9;transform:translateY(105%);transition:transform .28s cubic-bezier(.3,1.1,.5,1);max-height:80vh;overflow-y:auto}
+#sheet.on{transform:none}
+#sheet .grab{width:40px;height:5px;border-radius:3px;background:#e3d8c5;margin:0 auto 12px}
+#sheet h3{font-size:19px;margin-bottom:4px}
+#sheet .sub{font-size:14px;color:#8a7f70;margin-bottom:14px}
+#sheet .opt{display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:14px 4px;border-top:1px solid #efe7d8;font-size:17px;font-weight:500}
+#sheet .opt small{display:block;font-size:13px;color:#a09482;font-weight:400}
+#sheet .opt.red{color:#c8553d}
+#sheet .r{display:flex;justify-content:space-between;font-size:16px;height:38px;align-items:center;border-top:1px dashed #e3d8c5}
+#sheet .r b{color:#c8553d}
+#toast{position:fixed;left:50%;bottom:92px;transform:translate(-50%,10px);background:#2b2a33;color:#fbf6ec;font-size:14px;padding:11px 16px;border-radius:22px;opacity:0;transition:opacity .25s,transform .25s;z-index:10;display:flex;gap:14px;align-items:center;white-space:nowrap;max-width:92vw;pointer-events:none}
+#toast.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+#toast button{color:#e6a77a;font-weight:700}
+</style></head>
+<body>
+<div id="app">
+ <header><div class="t">Kanakku</div><button id="exportBtn">⤓ Excel</button></header>
+ <div id="tabs"><div class="pill"></div><button class="on" data-i="0">Today</button><button data-i="1">Things</button><button data-i="2">Days</button></div>
+ <div id="views">
+  <div class="view" id="v0">
+   <div class="nav"><button id="dPrev">‹</button><div class="l" id="dLbl"></div><button id="dNext">›</button></div>
+   <div id="tot"><div class="l" id="totL">Spent today</div><div class="v"><span>₹</span><b id="totV">0</b></div><div class="s" id="totS"></div></div>
+   <div id="entries"></div>
+  </div>
+  <div class="view" id="v1">
+   <div class="nav"><button class="mPrev">‹</button><div class="l mLbl"></div><button class="mNext">›</button></div>
+   <div id="mtot"><div class="l" id="mtL"></div><div class="v">₹<span id="mtV">0</span></div><div class="s" id="mtS"></div></div>
+   <div id="stack"></div><div id="cats"></div>
+  </div>
+  <div class="view" id="v2">
+   <div class="nav"><button class="mPrev">‹</button><div class="l mLbl"></div><button class="mNext">›</button></div>
+   <div id="cal"></div><div id="daysum"></div>
+  </div>
+ </div>
+</div>
+<div id="chips"></div>
+<div id="voice"><div class="l" id="vl">● Listening</div><div id="wave"></div><div id="vt"></div></div>
+<div id="bar"><input id="field" placeholder="water 40, petrol 600…" autocomplete="off" enterkeyhint="done">
+ <button class="rb" id="add">+</button>
+ <button class="rb" id="mic" aria-label="Hold to speak"><span class="ring"></span><span class="ring b"></span>
+  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fbf6ec" stroke-width="2.2" stroke-linecap="round"><rect x="9" y="3" width="6" height="12" rx="3" fill="#fbf6ec"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+</div>
+<div id="shade"></div><div id="sheet"></div>
+<div id="toast"><span id="tmsg"></span><button id="tbtn"></button></div>
+<script>
+(function(){
+'use strict';
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const bridge=window.Android;
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmt=n=>Math.round(n).toLocaleString('en-IN');
+const MON=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const DOW=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const pad=n=>String(n).padStart(2,'0');
+const dkey=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const fromKey=k=>{const [y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d)};
+const todayKey=()=>dkey(new Date());
+
+// ---------------- storage (kept forever) ----------------
+let S={v:1,entries:[],lang:'en-IN'};
+function load(){
+ let raw=null;
+ try{raw=bridge?bridge.loadData():localStorage.getItem('kanakku.v1')}catch(e){}
+ try{const r=JSON.parse(raw);if(r&&Array.isArray(r.entries))S=Object.assign(S,r)}catch(e){}
+}
+function save(){
+ const j=JSON.stringify(S);
+ try{if(bridge)bridge.saveData(j);else localStorage.setItem('kanakku.v1',j)}catch(e){toast('Could not save!')}
+}
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+
+// ---------------- names: aliases & grouping ----------------
+const ALIAS={
+ 'Tea':['tea','chai','chaya','chaaya','chaye','ചായ'],
+ 'Coffee':['coffee','kaapi','kapi','kappi','കാപ്പി'],
+ 'Water':['water','vellam','water bottle','വെള്ളം'],
+ 'Petrol':['petrol','petrolu','fuel','പെട്രോൾ','പെട്രോള്'],
+ 'Diesel':['diesel','ഡീസൽ'],
+ 'Bus ticket':['bus','bus ticket','bus fare','busfare','ticket bus','ബസ്','ബസ് ടിക്കറ്റ്','ബസ്സ്'],
+ 'Train ticket':['train','train ticket','ട്രെയിൻ'],
+ 'Auto':['auto','auto rickshaw','autorickshaw','ഓട്ടോ'],
+ 'Movie':['movie','movies','cinema','film','padam','സിനിമ','പടം'],
+ 'Groceries':['groceries','grocery','sadhanam','saadhanam','palacharakku','സാധനം','സാധനങ്ങൾ','പലചരക്ക്'],
+ 'Food':['food','bhakshanam','ഭക്ഷണം'],
+ 'Lunch':['lunch','ഊണ്','oonu','oon'],
+ 'Breakfast':['breakfast','ചായക്കടി'],
+ 'Snacks':['snacks','snack','kadi','കടി'],
+ 'Milk':['milk','paal','pal','പാൽ'],
+ 'Fish':['fish','meen','മീൻ'],
+ 'Vegetables':['vegetables','vegetable','veg','pachakkari','പച്ചക്കറി'],
+ 'Fruits':['fruits','fruit','pazham','പഴം'],
+ 'Medicine':['medicine','medicines','marunnu','tablet','tablets','മരുന്ന്'],
+ 'Recharge':['recharge','mobile recharge','റീചാർജ്'],
+ 'Electricity':['electricity','current bill','kseb','കറന്റ്'],
+ 'Rent':['rent','vaadaka','വാടക'],
+ 'Parking':['parking'],
+ 'Haircut':['haircut','hair cut','mudi vettu','മുടി വെട്ട്'],
+};
+const AL={};for(const k in ALIAS)ALIAS[k].forEach(a=>AL[a]=k);
+const norm=s=>s.toLowerCase().replace(/[.\-_:]+/g,' ').replace(/\s+/g,' ').trim();
+function canon(name){
+ const n=norm(name);if(!n)return '';
+ if(AL[n])return AL[n];
+ // a name the user already used (case-insensitive, with or without plural "s")
+ const seen={};S.entries.forEach(e=>{seen[norm(e.n)]=e.n});
+ if(seen[n])return seen[n];
+ if(n.length>3&&n.endsWith('s')&&seen[n.slice(0,-1)])return seen[n.slice(0,-1)];
+ if(seen[n+'s'])return seen[n+'s'];
+ return n.replace(/(^|\s)([a-z])/g,(m,a,b)=>a+b.toUpperCase());
+}
+const key=n=>norm(n);
+const PAL=['#c8553d','#e09f3e','#2a7f62','#3d6fb6','#8a5cb8','#d46a92','#7a8b3a','#5aa3a8','#b5651d','#4b6b8a'];
+function colorOf(n){let h=0;for(const c of key(n))h=(h*31+c.charCodeAt(0))>>>0;return PAL[h%PAL.length]}
+
+// ---------------- parser: "water 40, petrol 600", "bus 10 20 30", "2k rent" ----------------
+const NUMWORDS={'hundred':100,'thousand':1000};
+function parse(text){
+ const out=[];let lastName='';
+ text=text.replace(/(\d),(?=\d{2},\d)/g,'$1').replace(/(\d),(?=\d{3}\b)/g,'$1'); // 1,00,000 / 2,000
+ text=text.replace(/\d+(?:\.\d+)?\s*(?:kgs?|gms?|grams?|g|ltrs?|litres?|liters?|l|ml|pcs|pieces?|nos|packets?|dozen)\b/gi,' '); // quantities, not money
+ text.split(/[,;\n]+|\s+(?:and|pinne|പിന്നെ|ഉം)\s+/i).forEach(part=>{
+  part=part.trim();if(!part)return;
+  const amts=[];
+  const re=/(?:₹|\brs\.?|\binr)?\s*(\d+(?:\.\d+)?)\s*(k(?![a-z])|thousand|hundred)?\s*(?:₹|rs\.?|rupees?|രൂപ|\/-)?/gi;
+  let name=part.replace(re,(m,num,mul)=>{let v=parseFloat(num);if(mul){v*=/k|thousand/i.test(mul)?1000:100}amts.push(v);return ' '});
+  name=name.replace(/\b(rs|rupees?|inr|for|of|to|in)\b|രൂപ|₹/gi,' ').replace(/\s+/g,' ').trim();
+  if(!name)name=lastName;
+  if(!name&&amts.length)name='Other';
+  if(!amts.length)return;
+  const cn=canon(name);lastName=cn;
+  amts.forEach(a=>{if(a>0)out.push({n:cn,a:Math.round(a*100)/100})});
+ });
+ return out;
+}
+
+// ---------------- UI state ----------------
+let tab=0, viewDay=todayKey(), viewMonth=(()=>{const d=new Date();return [d.getFullYear(),d.getMonth()]})(), openCat=null;
+function setTab(i){tab=i;$$('#tabs button').forEach((b,j)=>b.classList.toggle('on',i===j));$('#tabs .pill').style.transform=`translateX(${i*100}%)`;
+ $$('.view').forEach((v,j)=>v.style.transform=`translateX(${(j-i)*100}%)`);draw()}
+$$('#tabs button').forEach(b=>b.onclick=()=>setTab(+b.dataset.i));
+
+let tT;function toast(m,btn,fn,ms){$('#tmsg').textContent=m;const b=$('#tbtn');b.textContent=btn||'';b.style.display=btn?'':'none';b.onclick=()=>{hideToast();fn&&fn()};$('#toast').classList.add('on');clearTimeout(tT);tT=setTimeout(hideToast,ms||2600)}
+function hideToast(){$('#toast').classList.remove('on')}
+function sheet(html){hideToast();$('#sheet').innerHTML='<div class="grab"></div>'+html;$('#sheet').classList.add('on');$('#shade').classList.add('on')}
+function closeSheet(){$('#sheet').classList.remove('on');$('#shade').classList.remove('on')}
+$('#shade').onclick=closeSheet;
+
+function dayLabel(k){const t=todayKey();const y=dkey(new Date(Date.now()-864e5));const d=fromKey(k);
+ const base=d.getDate()+' '+MON[d.getMonth()].slice(0,3)+(d.getFullYear()!==new Date().getFullYear()?' '+d.getFullYear():'');
+ return k===t?'Today, '+base:k===y?'Yesterday, '+base:DOW[d.getDay()]+', '+base}
+const inMonth=(e,y,m)=>{const d=fromKey(e.d);return d.getFullYear()===y&&d.getMonth()===m};
+
+function draw(newIds){drawToday(newIds);drawThings();drawDays()}
+function drawToday(newIds){
+ const list=S.entries.filter(e=>e.d===viewDay).sort((a,b)=>b.t-a.t);
+ $('#dLbl').textContent=dayLabel(viewDay);$('#dNext').disabled=viewDay>=todayKey();
+ const sum=list.reduce((s,e)=>s+e.a,0);
+ $('#totL').textContent=viewDay===todayKey()?'Spent today':'Spent this day';
+ $('#totV').textContent=fmt(sum);
+ const [y,m]=[fromKey(viewDay).getFullYear(),fromKey(viewDay).getMonth()];
+ const ms=S.entries.filter(e=>inMonth(e,y,m)).reduce((s,e)=>s+e.a,0);
+ $('#totS').textContent=MON[m]+' so far: ₹'+fmt(ms);
+ $('#entries').innerHTML=list.length?list.map(e=>{const t=new Date(e.t);let h=t.getHours(),ap=h<12?'am':'pm';h=h%12||12;
+  return `<div class="row${newIds&&newIds.includes(e.id)?' new':''}" data-id="${e.id}"><div class="dot" style="background:${colorOf(e.n)}"></div><div class="n">${esc(e.n)}</div><div class="tm">${h}:${pad(t.getMinutes())} ${ap}</div><div class="a">₹${fmt(e.a)}</div></div>`}).join('')
+  :`<div class="empty">Nothing spent${viewDay===todayKey()?' yet today':' on this day'}.<br>Type <b>water 40</b> below, or hold the mic and say it.</div>`;
+ $$('#entries .row').forEach(r=>r.onclick=()=>entryMenu(S.entries.find(e=>e.id===r.dataset.id)));
+}
+function groups(y,m){const g={};S.entries.filter(e=>inMonth(e,y,m)).forEach(e=>{const k=key(e.n);(g[k]=g[k]||{n:e.n,a:0,items:[]});g[k].a+=e.a;g[k].items.push(e)});
+ return Object.values(g).sort((a,b)=>b.a-a.a)}
+function drawThings(){
+ const [y,m]=viewMonth;$$('.mLbl').forEach(e=>e.textContent=MON[m]+' '+y);
+ const now=new Date();$$('.mNext').forEach(b=>b.disabled=y>now.getFullYear()||(y===now.getFullYear()&&m>=now.getMonth()));
+ const gs=groups(y,m),tot=gs.reduce((s,g)=>s+g.a,0),cnt=gs.reduce((s,g)=>s+g.items.length,0);
+ const cur=y===now.getFullYear()&&m===now.getMonth();
+ $('#mtL').textContent=cur?MON[m]+' so far':'Total in '+MON[m];$('#mtV').textContent=fmt(tot);
+ const days=new Set(S.entries.filter(e=>inMonth(e,y,m)).map(e=>e.d)).size;
+ $('#mtS').textContent=cnt?cnt+' entries · '+gs.length+' things · avg ₹'+fmt(tot/Math.max(1,cur?now.getDate():new Date(y,m+1,0).getDate()))+'/day':'';
+ $('#stack').innerHTML=gs.map(g=>`<i style="display:block;width:${g.a/tot*100}%;background:${colorOf(g.n)}"></i>`).join('');
+ const mx=gs[0]?gs[0].a:1;
+ $('#cats').innerHTML=gs.length?gs.map(g=>{const k=key(g.n);return `<div class="cat${openCat===k?' open':''}" data-k="${esc(k)}"><div class="top"><div class="dot" style="background:${colorOf(g.n)}"></div><div class="n">${esc(g.n)}</div><div class="c">${g.items.length}×</div><div class="a">₹${fmt(g.a)}</div><div class="bar"><i style="width:${g.a/mx*100}%;background:${colorOf(g.n)}"></i></div></div>
+  <div class="sub">${g.items.sort((a,b)=>a.t-b.t).map(e=>{const d=fromKey(e.d);return `<div><span>${d.getDate()} ${MON[d.getMonth()].slice(0,3)}, ${DOW[d.getDay()]}</span><span>₹${fmt(e.a)}</span></div>`}).join('')}</div></div>`}).join('')
+  :'<div class="empty">No spending recorded in this month.</div>';
+ $$('.cat').forEach(c=>c.onclick=()=>{openCat=openCat===c.dataset.k?null:c.dataset.k;drawThings()});
+}
+function drawDays(){
+ const [y,m]=viewMonth;const first=new Date(y,m,1).getDay(),n=new Date(y,m+1,0).getDate();
+ const per={};S.entries.filter(e=>inMonth(e,y,m)).forEach(e=>per[e.d]=(per[e.d]||0)+e.a);
+ const mx=Math.max(1,...Object.values(per));const t=todayKey();
+ let h=['S','M','T','W','T','F','S'].map(x=>`<div class="h">${x}</div>`).join('');
+ for(let i=0;i<first;i++)h+='<div class="c x"></div>';
+ for(let d=1;d<=n;d++){const k=y+'-'+pad(m+1)+'-'+pad(d),v=per[k]||0;const a=v?.14+.56*Math.sqrt(v/mx):0;
+  h+=`<div class="c${k===t?' today':''}" data-k="${k}" style="${v?`background:rgba(200,85,61,${a.toFixed(2)})`:''}"><b>${d}</b>${v?`<em>₹${fmt(v)}</em>`:''}</div>`}
+ $('#cal').innerHTML=h;
+ const vals=Object.entries(per);
+ if(vals.length){const top=vals.sort((a,b)=>b[1]-a[1])[0];const d=fromKey(top[0]);
+  $('#daysum').innerHTML=`Spent on <b>${vals.length}</b> days · biggest day <b>${d.getDate()} ${MON[m].slice(0,3)}</b> (₹${fmt(top[1])})<br>Tap a day to see where the money went.`}
+ else $('#daysum').textContent='No spending recorded in this month.';
+ $$('#cal .c[data-k]').forEach(c=>c.onclick=()=>dayMenu(c.dataset.k));
+}
+function shiftMonth(dir){let [y,m]=viewMonth;m+=dir;if(m<0){m=11;y--}if(m>11){m=0;y++}viewMonth=[y,m];openCat=null;draw()}
+$$('.mPrev').forEach(b=>b.onclick=()=>shiftMonth(-1));$$('.mNext').forEach(b=>b.onclick=()=>shiftMonth(1));
+function shiftDay(dir){const d=fromKey(viewDay);d.setDate(d.getDate()+dir);const k=dkey(d);if(k>todayKey())return;viewDay=k;drawToday()}
+$('#dPrev').onclick=()=>shiftDay(-1);$('#dNext').onclick=()=>shiftDay(1);
+
+function dayMenu(k){
+ const list=S.entries.filter(e=>e.d===k).sort((a,b)=>a.t-b.t);const sum=list.reduce((s,e)=>s+e.a,0);
+ sheet(`<h3>${dayLabel(k)}</h3><div class="sub">${list.length?'₹'+fmt(sum)+' spent':'Nothing recorded'}</div>`+
+  list.map(e=>`<div class="r"><span>${esc(e.n)}</span><b>₹${fmt(e.a)}</b></div>`).join('')+
+  `<button class="opt" id="goDay">✎ <span>Open this day<small>add or change entries for ${fromKey(k).getDate()} ${MON[fromKey(k).getMonth()].slice(0,3)}</small></span></button>`);
+ $('#goDay').onclick=()=>{closeSheet();viewDay=k;setTab(0)};
+}
+function entryMenu(e){
+ if(!e)return;
+ sheet(`<h3>${esc(e.n)} · ₹${fmt(e.a)}</h3><div class="sub">${dayLabel(e.d)}</div>
+  <button class="opt" id="eEdit">✎ <span>Edit<small>puts it back in the box to change</small></span></button>
+  <button class="opt red" id="eDel">✕ <span>Delete</span></button>`);
+ $('#eEdit').onclick=()=>{closeSheet();removeEntry(e,true);field.value=e.n+' '+e.a;onInput();field.focus()};
+ $('#eDel').onclick=()=>{closeSheet();removeEntry(e)};
+}
+function removeEntry(e,quiet){S.entries=S.entries.filter(x=>x.id!==e.id);save();draw();
+ if(!quiet)toast('Deleted '+e.n+' ₹'+fmt(e.a),'Undo',()=>{S.entries.push(e);save();draw([e.id])},4500)}
+
+// ---------------- adding ----------------
+const field=$('#field'),bar=$('#bar'),chips=$('#chips');
+function onInput(){const v=field.value.trim();bar.classList.toggle('typing',!!v);
+ const p=v?parse(v):[];chips.innerHTML=p.slice(0,6).map(x=>`<div class="chip">${esc(x.n)}</div><div class="chip amt">₹${fmt(x.a)}</div>`).join('')}
+field.addEventListener('input',onInput);
+function addText(text){
+ const items=parse(text);
+ if(!items.length){toast('Add an amount, like “water 40”');return false}
+ const now=Date.now();let t=now;
+ if(viewDay!==todayKey()){const d=fromKey(viewDay);d.setHours(20,0,0,0);t=d.getTime()}
+ const made=items.map((x,i)=>({id:uid(),d:viewDay,t:t+i,n:x.n,a:x.a}));
+ S.entries.push(...made);save();
+ if(tab!==0)setTab(0);draw(made.map(x=>x.id));
+ if(navigator.vibrate)navigator.vibrate(12);
+ const sum=items.reduce((s,x)=>s+x.a,0);
+ toast(items.length===1?`${items[0].n} ₹${fmt(items[0].a)} added`:`${items.length} entries · ₹${fmt(sum)} added`,'Undo',()=>{const ids=made.map(x=>x.id);S.entries=S.entries.filter(e=>!ids.includes(e.id));save();draw()},4000);
+ return true;
+}
+function submit(){if(addText(field.value)){field.value='';onInput()}}
+$('#add').onclick=()=>{submit();field.focus()};
+field.addEventListener('keydown',e=>{if(e.key==='Enter'){submit();field.blur()}});
+
+// ---------------- voice ----------------
+const wave=$('#wave'),bars=[];for(let i=0;i<34;i++){const b=document.createElement('i');wave.appendChild(b);bars.push(b)}
+const mic=$('#mic'),vt=$('#vt');let listening=false,level=0,partial='',pressT=0,gotFinal=false,waitT,rec=null,V;
+function animWave(){if(!listening)return;const t=performance.now()/1000;bars.forEach((b,i)=>{b.style.height=(5+Math.min(34,(5+level*30)*Math.abs(Math.sin(t*7+i*.6)*Math.sin(t*2.3+i*.23))*1.4))+'px'});requestAnimationFrame(animWave)}
+function showVoice(on){$('#voice').classList.toggle('on',on);mic.classList.toggle('on',on)}
+if(!bridge&&(window.SpeechRecognition||window.webkitSpeechRecognition)){const R=window.SpeechRecognition||window.webkitSpeechRecognition;rec=new R();rec.interimResults=true;rec.continuous=true;
+ rec.onresult=e=>{let s='';for(const r of e.results)s+=r[0].transcript;V.partial(s);level=.6};rec.onerror=e=>V.error(e.error);rec.onend=()=>V.final(partial)}
+window.kanakkuVoice=V={
+ partial(t){partial=t;vt.textContent=t;vt.classList.remove('dim');const p=parse(t);chips.innerHTML=p.slice(0,6).map(x=>`<div class="chip">${esc(x.n)}</div><div class="chip amt">₹${fmt(x.a)}</div>`).join('')},
+ level(db){level=Math.max(0,Math.min(1,(db+2)/12))},
+ final(t){if(gotFinal)return;gotFinal=true;clearTimeout(waitT);t=(t||partial||'').trim();listening=false;showVoice(false);chips.innerHTML='';
+  if(!t){toast("Didn't catch that. Hold and speak");return}
+  if(!addText(t)){field.value=t;onInput()}},
+ error(msg){if(gotFinal)return;gotFinal=true;clearTimeout(waitT);listening=false;showVoice(false);chips.innerHTML='';
+  if(partial.trim()){V.final(partial);return}
+  toast(msg==='askperm'?'Allow the microphone, then hold again':msg==='unavailable'?'Voice typing not available on this phone':"Didn't catch that. Hold and speak")}
+};
+function startVoice(){partial='';gotFinal=false;level=0;vt.textContent=S.lang==='ml-IN'?'പറയൂ… e.g. “ചായ 15”':'Say it… e.g. “petrol 600”';vt.classList.add('dim');
+ $('#vl').textContent='● Listening · '+(S.lang==='ml-IN'?'മലയാളം':'English')+' · quick tap mic to switch';
+ hideToast();listening=true;showVoice(true);animWave();pressT=Date.now();if(navigator.vibrate)navigator.vibrate(15);
+ if(bridge)bridge.startListening(S.lang);else if(rec){rec.lang=S.lang;try{rec.start()}catch(e){}}else V.error('unavailable')}
+function stopVoice(){if(!listening)return;
+ if(Date.now()-pressT<400){listening=false;gotFinal=true;showVoice(false);if(bridge)bridge.cancelListening();else if(rec)rec.abort();
+  S.lang=S.lang==='en-IN'?'ml-IN':'en-IN';save();toast('Hold the mic while you speak · voice now '+(S.lang==='ml-IN'?'Malayalam':'English'),null,null,3200);return}
+ $('#vl').textContent='● Saving…';if(bridge)bridge.stopListening();else if(rec)rec.stop();waitT=setTimeout(()=>V.final(partial),4000)}
+mic.addEventListener('pointerdown',e=>{e.preventDefault();try{mic.setPointerCapture(e.pointerId)}catch(_){}startVoice()});
+mic.addEventListener('pointerup',stopVoice);mic.addEventListener('pointercancel',stopVoice);mic.addEventListener('contextmenu',e=>e.preventDefault());
+
+// ---------------- Excel export (.xlsx written by hand) ----------------
+const CRC=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+function crc32(b){let c=0xFFFFFFFF;for(let i=0;i<b.length;i++)c=CRC[(c^b[i])&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0}
+function zip(files){const enc=new TextEncoder(),parts=[],cd=[];let off=0;const d=new Date();
+ const dt=((d.getFullYear()-1980)<<9)|((d.getMonth()+1)<<5)|d.getDate(),tm=(d.getHours()<<11)|(d.getMinutes()<<5)|(d.getSeconds()>>1);
+ for(const [name,str] of files){const nb=enc.encode(name),data=enc.encode(str),crc=crc32(data);
+  const h=new DataView(new ArrayBuffer(30));h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,0x0800,true);h.setUint16(8,0,true);h.setUint16(10,tm,true);h.setUint16(12,dt,true);
+  h.setUint32(14,crc,true);h.setUint32(18,data.length,true);h.setUint32(22,data.length,true);h.setUint16(26,nb.length,true);h.setUint16(28,0,true);
+  parts.push(new Uint8Array(h.buffer),nb,data);
+  const c=new DataView(new ArrayBuffer(46));c.setUint32(0,0x02014b50,true);c.setUint16(4,20,true);c.setUint16(6,20,true);c.setUint16(8,0x0800,true);c.setUint16(10,0,true);c.setUint16(12,tm,true);c.setUint16(14,dt,true);
+  c.setUint32(16,crc,true);c.setUint32(20,data.length,true);c.setUint32(24,data.length,true);c.setUint16(28,nb.length,true);c.setUint32(42,off,true);
+  cd.push(new Uint8Array(c.buffer),nb);off+=30+nb.length+data.length}
+ const cdSize=cd.reduce((s,x)=>s+x.length,0);const e=new DataView(new ArrayBuffer(22));e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,cdSize,true);e.setUint32(16,off,true);
+ const all=[...parts,...cd,new Uint8Array(e.buffer)];const out=new Uint8Array(all.reduce((s,x)=>s+x.length,0));let p=0;for(const x of all){out.set(x,p);p+=x.length}return out}
+const xe=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g,'');
+const col=i=>String.fromCharCode(65+i);
+// rows: arrays of {v, s} or primitives. strings -> inline, numbers -> n, {f} -> formula
+function sheetXml(rows,widths){
+ let x='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>'+
+  widths.map((w,i)=>`<col min="${i+1}" max="${i+1}" width="${w}" customWidth="1"/>`).join('')+'</cols><sheetData>';
+ rows.forEach((r,ri)=>{x+=`<row r="${ri+1}">`;r.forEach((c,ci)=>{if(c==null||c==='')return;const o=typeof c==='object'?c:{v:c};const ref=col(ci)+(ri+1);const s=o.s!=null?` s="${o.s}"`:'';
+  if(o.f)x+=`<c r="${ref}"${s}><f>${xe(o.f)}</f></c>`;else if(typeof o.v==='number')x+=`<c r="${ref}"${s}><v>${o.v}</v></c>`;else x+=`<c r="${ref}"${s} t="inlineStr"><is><t>${xe(o.v)}</t></is></c>`});x+='</row>'});
+ return x+'</sheetData></worksheet>'}
+function xlsx(sheets){
+ const ct='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>'+
+  sheets.map((s,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join('')+'</Types>';
+ const rels='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>';
+ const wb='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>'+
+  sheets.map((s,i)=>`<sheet name="${xe(s.name)}" sheetId="${i+1}" r:id="rId${i+1}"/>`).join('')+'</sheets></workbook>';
+ const wbr='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'+
+  sheets.map((s,i)=>`<Relationship Id="rId${i+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i+1}.xml"/>`).join('')+
+  `<Relationship Id="rId${sheets.length+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`;
+ // styles: 0 normal, 1 bold header (fill), 2 money, 3 bold money, 4 date, 5 bold
+ const st='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><numFmts count="2"><numFmt numFmtId="164" formatCode="&quot;₹&quot;#,##0.##"/><numFmt numFmtId="165" formatCode="dd mmm yyyy, ddd"/></numFmts><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFF6D9CF"/></patternFill></fill></fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="6"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1"/><xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="164" fontId="1" fillId="0" borderId="0" xfId="0" applyNumberFormat="1" applyFont="1"/><xf numFmtId="165" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>';
+ const files=[['[Content_Types].xml',ct],['_rels/.rels',rels],['xl/workbook.xml',wb],['xl/_rels/workbook.xml.rels',wbr],['xl/styles.xml',st]];
+ sheets.forEach((s,i)=>files.push([`xl/worksheets/sheet${i+1}.xml`,sheetXml(s.rows,s.widths)]));
+ return zip(files)}
+const serial=k=>{const d=fromKey(k);return Math.round((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-Date.UTC(1899,11,30))/864e5)};
+function buildWorkbook(list){
+ list=list.slice().sort((a,b)=>a.t-b.t);const H=v=>({v,s:1});
+ const e=[[H('Date'),H('Time'),H('Item'),H('Amount')]];
+ list.forEach(x=>{const t=new Date(x.t);e.push([{v:serial(x.d),s:4},pad(t.getHours())+':'+pad(t.getMinutes()),x.n,{v:x.a,s:2}])});
+ const n=list.length;e.push([]);e.push([{v:'Total',s:5},'','',{f:`SUM(D2:D${n+1})`,s:3}]);
+ const g={};list.forEach(x=>{const k=key(x.n);(g[k]=g[k]||{n:x.n,c:0,a:0});g[k].c++;g[k].a+=x.a});
+ const gs=Object.values(g).sort((a,b)=>b.a-a.a);
+ const t=[[H('Item'),H('Times'),H('Total')]];gs.forEach(x=>t.push([x.n,x.c,{v:x.a,s:2}]));t.push([]);t.push([{v:'Total',s:5},{f:`SUM(B2:B${gs.length+1})`,s:5},{f:`SUM(C2:C${gs.length+1})`,s:3}]);
+ const per={};list.forEach(x=>per[x.d]=(per[x.d]||0)+x.a);const ds=Object.keys(per).sort();
+ const d=[[H('Date'),H('Spent')]];ds.forEach(k=>d.push([{v:serial(k),s:4},{v:per[k],s:2}]));d.push([]);d.push([{v:'Total',s:5},{f:`SUM(B2:B${ds.length+1})`,s:3}]);
+ const pm={};list.forEach(x=>{const k=x.d.slice(0,7);pm[k]=(pm[k]||0)+x.a});const mk=Object.keys(pm).sort();
+ const sheets=[{name:'By item',rows:t,widths:[24,8,14]},{name:'By day',rows:d,widths:[22,14]},{name:'All entries',rows:e,widths:[22,8,24,14]}];
+ if(mk.length>1){const mm=[[H('Month'),H('Spent')]];mk.forEach(k=>{const [y,m]=k.split('-').map(Number);mm.push([MON[m-1]+' '+y,{v:pm[k],s:2}])});sheets.unshift({name:'By month',rows:mm,widths:[18,14]})}
+ return xlsx(sheets)}
+function b64(u8){let s='';for(let i=0;i<u8.length;i+=0x8000)s+=String.fromCharCode.apply(null,u8.subarray(i,i+0x8000));return btoa(s)}
+function exportData(which){
+ const [y,m]=viewMonth;const list=which==='all'?S.entries:S.entries.filter(e=>inMonth(e,y,m));
+ if(!list.length){toast('Nothing to export yet');return}
+ const bytes=buildWorkbook(list);const name=which==='all'?'Kanakku all spending.xlsx':`Kanakku ${MON[m]} ${y}.xlsx`;
+ const mime='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+ if(bridge){const ok=bridge.exportFile(name,b64(bytes),mime);toast(ok?'Saved in Downloads/Kanakku':'Could not save the file')}
+ else{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([bytes],{type:mime}));a.download=name;document.body.appendChild(a);a.click();a.remove();toast('Downloaded '+name)}
+}
+window.__kanakkuWorkbook=buildWorkbook;window.__kanakkuParse=parse;
+$('#exportBtn').onclick=()=>{const [y,m]=viewMonth;
+ sheet(`<h3>Export to Excel</h3><div class="sub">Sheets: by item, by day, and every entry.</div>
+  <button class="opt" id="xM">📅 <span>${MON[m]} ${y}<small>the month shown in Things / Days</small></span></button>
+  <button class="opt" id="xA">🗂 <span>Everything<small>all months, plus a by-month sheet</small></span></button>`);
+ $('#xM').onclick=()=>{closeSheet();exportData('month')};$('#xA').onclick=()=>{closeSheet();exportData('all')}};
+
+// ---------------- start ----------------
+load();setTab(0);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){if(viewDay>todayKey())viewDay=todayKey();draw()}});
+window.addEventListener('popstate',()=>{});
+})();
+</script>
+</body></html>

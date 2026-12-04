@@ -1,0 +1,56 @@
+name: Build Kanakku
+
+on:
+  push:
+    branches: [main]
+    paths: ['kanakku/**', '*.gradle', 'gradle/**', '.github/workflows/kanakku.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Restore private upload key from secrets
+        env:
+          KEYSTORE_B64: ${{ secrets.DRIFT_KEYSTORE_B64 }}
+        run: |
+          if [ -n "$KEYSTORE_B64" ]; then echo "$KEYSTORE_B64" | base64 -d > app/upload.keystore; echo "Upload key found"; else echo "No upload key secret: using debug key"; fi
+
+      - name: Build Kanakku APK and AAB
+        env:
+          DRIFT_STORE_PASSWORD: ${{ secrets.DRIFT_STORE_PASSWORD }}
+          DRIFT_KEY_ALIAS: ${{ secrets.DRIFT_KEY_ALIAS }}
+          DRIFT_KEY_PASSWORD: ${{ secrets.DRIFT_KEY_PASSWORD }}
+        run: |
+          chmod +x gradlew
+          ./gradlew :kanakku:assembleRelease :kanakku:bundleRelease --no-daemon
+          cp kanakku/build/outputs/apk/release/kanakku-release.apk Kanakku.apk
+          cp kanakku/build/outputs/bundle/release/kanakku-release.aab Kanakku.aab
+          rm -f app/upload.keystore
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Kanakku-build-${{ github.run_number }}
+          path: |
+            Kanakku.apk
+            Kanakku.aab
+
+      - name: Publish as a release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: kanakku-v1.0.${{ github.run_number }}
+          name: Kanakku 1.0.${{ github.run_number }}
+          body: "Kanakku.apk = install directly on your phone. Kanakku.aab = upload to Google Play Console."
+          files: |
+            Kanakku.apk
+            Kanakku.aab

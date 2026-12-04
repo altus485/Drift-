@@ -1,0 +1,44 @@
+plugins {
+    id 'com.android.application'
+}
+
+def runNumber = (System.getenv("GITHUB_RUN_NUMBER") ?: "1").toInteger()
+// Same private upload key as Drift (from GitHub secrets); debug key otherwise.
+def uploadKey = rootProject.file('app/upload.keystore')
+def hasUploadKey = uploadKey.exists() && System.getenv("DRIFT_STORE_PASSWORD") != null
+
+android {
+    namespace 'app.kanakku'
+    compileSdk 36
+
+    defaultConfig {
+        applicationId "com.altus485.kanakku"
+        minSdk 29          // Android 10+: needed for saving Excel files to Downloads
+        targetSdk 36
+        versionCode runNumber
+        versionName "1.0." + runNumber
+    }
+
+    signingConfigs {
+        upload {
+            if (hasUploadKey) {
+                storeFile uploadKey
+                storePassword System.getenv("DRIFT_STORE_PASSWORD")
+                keyAlias System.getenv("DRIFT_KEY_ALIAS")
+                keyPassword System.getenv("DRIFT_KEY_PASSWORD")
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig hasUploadKey ? signingConfigs.upload : signingConfigs.debug
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
