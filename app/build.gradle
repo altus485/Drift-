@@ -2,35 +2,42 @@ plugins {
     id 'com.android.application'
 }
 
+// Build number from GitHub Actions, so every upload to Play has a higher version code.
+def runNumber = (System.getenv("GITHUB_RUN_NUMBER") ?: "1").toInteger()
+
+// The upload key is NOT stored in this repo. CI decodes it from GitHub secrets
+// into app/upload.keystore. Without it (e.g. a local build) the release
+// build falls back to Android's debug key, which is fine for testing only.
+def uploadKey = file('upload.keystore')
+def hasUploadKey = uploadKey.exists() && System.getenv("DRIFT_STORE_PASSWORD") != null
+
 android {
     namespace 'app.drift'
-    compileSdk 34
+    compileSdk 36
 
     defaultConfig {
-        applicationId "app.drift"
+        applicationId "com.altus485.drift"
         minSdk 26
-        targetSdk 34
-        versionCode 1
-        versionName "1.0"
+        targetSdk 36
+        versionCode runNumber
+        versionName "1.1." + runNumber
     }
 
-    // A fixed key so every new build installs over the old one (your tasks are kept).
     signingConfigs {
-        drift {
-            storeFile file('drift.keystore')
-            storePassword 'driftapp'
-            keyAlias 'drift'
-            keyPassword 'driftapp'
+        upload {
+            if (hasUploadKey) {
+                storeFile uploadKey
+                storePassword System.getenv("DRIFT_STORE_PASSWORD")
+                keyAlias System.getenv("DRIFT_KEY_ALIAS")
+                keyPassword System.getenv("DRIFT_KEY_PASSWORD")
+            }
         }
     }
 
     buildTypes {
         release {
             minifyEnabled false
-            signingConfig signingConfigs.drift
-        }
-        debug {
-            signingConfig signingConfigs.drift
+            signingConfig hasUploadKey ? signingConfigs.upload : signingConfigs.debug
         }
     }
 

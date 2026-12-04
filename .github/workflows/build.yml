@@ -1,7 +1,8 @@
-name: Build Drift APK
+name: Build Drift
 
 on:
   push:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -18,20 +19,37 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Build APK
+      - name: Restore private upload key from secrets
+        env:
+          KEYSTORE_B64: ${{ secrets.DRIFT_KEYSTORE_B64 }}
+        run: |
+          if [ -n "$KEYSTORE_B64" ]; then echo "$KEYSTORE_B64" | base64 -d > app/upload.keystore; echo "Upload key found"; else echo "No upload key secret: using debug key"; fi
+
+      - name: Build APK (for your phone) and AAB (for Play Store)
+        env:
+          DRIFT_STORE_PASSWORD: ${{ secrets.DRIFT_STORE_PASSWORD }}
+          DRIFT_KEY_ALIAS: ${{ secrets.DRIFT_KEY_ALIAS }}
+          DRIFT_KEY_PASSWORD: ${{ secrets.DRIFT_KEY_PASSWORD }}
         run: |
           chmod +x gradlew
-          ./gradlew assembleRelease --no-daemon
+          ./gradlew assembleRelease bundleRelease --no-daemon
           cp app/build/outputs/apk/release/app-release.apk Drift.apk
+          cp app/build/outputs/bundle/release/app-release.aab Drift.aab
+          rm -f app/upload.keystore
 
       - uses: actions/upload-artifact@v4
         with:
-          name: Drift-apk
-          path: Drift.apk
+          name: Drift-build-${{ github.run_number }}
+          path: |
+            Drift.apk
+            Drift.aab
 
-      - name: Publish as a release (download link for your phone)
+      - name: Publish as a release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.0.${{ github.run_number }}
-          name: Drift build ${{ github.run_number }}
-          files: Drift.apk
+          tag_name: v1.1.${{ github.run_number }}
+          name: Drift 1.1.${{ github.run_number }}
+          body: "Drift.apk = install directly on your phone. Drift.aab = upload to Google Play Console."
+          files: |
+            Drift.apk
+            Drift.aab

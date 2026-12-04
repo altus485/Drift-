@@ -25,6 +25,10 @@ The APK appears in `app/build/outputs/apk/release/`.
 
 The whole look and behaviour is in `app/src/main/assets/index.html`.
 `MainActivity.java` only hosts that page and provides voice-to-text.
-`app/drift.keystore` (password `driftapp`) signs every build the same way, so new versions install over old ones and keep your tasks.
+Release builds are signed with a private upload key kept in GitHub secrets
+(`DRIFT_KEYSTORE_B64`, `DRIFT_STORE_PASSWORD`, `DRIFT_KEY_ALIAS`, `DRIFT_KEY_PASSWORD`).
+Each GitHub build publishes **Drift.apk** (install on a phone) and **Drift.aab** (upload to Google Play).
+
+Privacy policy: https://altus485.github.io/Drift-/privacy.html
 
 Fonts: DM Sans and Lora, SIL Open Font License.
