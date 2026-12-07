@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Vaayana</title>
+<style>
+@font-face{font-family:'DM Sans';src:url('fonts/DMSans.ttf') format('truetype');font-weight:100 1000}
+@font-face{font-family:'Lora';font-style:italic;src:url('fonts/Lora-Italic.ttf') format('truetype');font-weight:400 700}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;background:#f4eee0;color:#1f2a25;font-family:'DM Sans','Noto Sans Malayalam',system-ui,sans-serif;-webkit-user-select:none;user-select:none}
+button{font:inherit;color:inherit;background:none;border:0}
+input{font:inherit;-webkit-user-select:text;user-select:text}
+.v{position:fixed;inset:0;display:none;flex-direction:column;overflow-y:auto;padding:18px 22px 30px}
+.v.on{display:flex}
+.dark{background:#1f2a25;color:#f4eee0}
+h2{font-family:'Lora',serif;font-style:italic;font-weight:500;font-size:34px}
+.sub{font-size:15px;color:#6b7a71;line-height:1.5;margin-top:4px}
+.dark .sub{color:#9fb8aa}
+.sec{font-size:12px;letter-spacing:1px;text-transform:uppercase;color:#7d8b83;margin:22px 0 10px;font-weight:700}
+.btn{height:56px;border-radius:28px;background:#1f2a25;color:#f4eee0;font-size:17px;font-weight:700;width:100%}
+.btn.g{background:#2e6b4f}.btn.y{background:#ffd77a;color:#1f2a25}.btn.l{background:#e7e0cf;color:#1f2a25}
+.dark .btn.l{background:#2b3a33;color:#f4eee0}
+.row{display:flex;gap:10px}
+.card{border-radius:20px;background:#e7e0cf;padding:16px 18px}
+/* home */
+#hTop{display:flex;justify-content:space-between;align-items:flex-start}
+#clock{font-family:'Lora',serif;font-style:italic;font-size:76px;line-height:1}
+#date{font-size:16px;color:#6b7a71;margin-top:4px}
+.iconbtn{width:44px;height:44px;border-radius:50%;background:#e7e0cf;display:flex;align-items:center;justify-content:center;font-size:19px}
+#chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+#chips div{padding:8px 13px;border-radius:15px;background:#e7e0cf;font-size:14px;font-weight:600;color:#3d4a43}
+#chips b{color:#2e6b4f}
+#unlockBar{display:none;margin-top:12px;border-radius:18px;background:#ffd77a;padding:12px 16px;font-size:15px;font-weight:600;align-items:center;justify-content:space-between}
+#unlockBar.on{display:flex}
+#unlockBar button{background:#1f2a25;color:#f4eee0;border-radius:14px;padding:7px 12px;font-size:13px}
+#bookCard{margin-top:16px;border-radius:22px;background:#2e6b4f;color:#f4eee0;padding:16px 18px;display:flex;gap:14px;align-items:center}
+#bookCard .cov{width:46px;height:64px;border-radius:5px;background:linear-gradient(160deg,#d9a441,#a8642a);box-shadow:2px 3px 0 rgba(0,0,0,.25);flex-shrink:0}
+#bookCard .l{font-size:12px;color:#b9dcc9;letter-spacing:.5px;text-transform:uppercase}
+#bookCard .n{font-size:19px;font-weight:600;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#bookCard .p{font-size:13px;color:#cfe6d9;margin-top:3px}
+#bookCard .bar{height:5px;border-radius:3px;background:rgba(255,255,255,.2);margin-top:7px}
+#bookCard .bar i{display:block;height:100%;border-radius:3px;background:#f4eee0}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px 8px}
+.app{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12.5px;font-weight:600;color:#3d4a43;position:relative;min-width:0}
+.app img,.app .ph{width:58px;height:58px;border-radius:18px;background:#d9d2c1}
+.app span{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.app.lk img,.app.lk .ph{filter:grayscale(1) opacity(.55)}
+.app .lock{position:absolute;top:-4px;right:4px;width:22px;height:22px;border-radius:50%;background:#1f2a25;color:#f4eee0;font-size:11px;display:flex;align-items:center;justify-content:center}
+#hActions{margin-top:auto;padding-top:22px;display:flex;flex-direction:column;gap:10px}
+#setupNag{display:none;margin-top:14px;border-radius:18px;background:#f6d9cf;color:#7a2e1f;padding:12px 16px;font-size:14px;font-weight:600}
+#setupNag.on{display:block}
+/* drawer */
+#search{width:100%;height:50px;border-radius:25px;border:0;outline:0;background:#e7e0cf;padding:0 20px;font-size:16px;margin-top:12px;color:#1f2a25}
+.li{display:flex;align-items:center;gap:14px;padding:9px 2px;border-bottom:1px solid #e7e0cf}
+.li img,.li .ph{width:42px;height:42px;border-radius:13px;background:#d9d2c1;flex-shrink:0}
+.li .n{flex:1;font-size:16px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tag{font-size:11.5px;font-weight:700;padding:4px 9px;border-radius:10px;white-space:nowrap}
+.tag.e{background:#d6eadf;color:#2e6b4f}.tag.k{background:#1f2a25;color:#f4eee0}
+.li .ck{width:26px;height:26px;border-radius:8px;border:2px solid #c9c1b0;display:flex;align-items:center;justify-content:center;font-size:15px;color:#fff;flex-shrink:0}
+.li .ck.on{background:#2e6b4f;border-color:#2e6b4f}
+.li .ck.on.k{background:#1f2a25;border-color:#1f2a25}
+/* gate */
+#gate{text-align:center;padding-top:40px}
+#gHead{font-size:17px;color:#9fb8aa}
+#gHead b{color:#f4eee0}
+#gIcon{width:64px;height:64px;border-radius:20px;margin:16px auto 0;display:block;background:#2b3a33}
+#gBal{display:inline-block;margin-top:12px;font-size:14px;color:#cfe6d9;background:#2b3a33;border-radius:14px;padding:6px 12px}
+#gStep{font-size:13px;color:#9fb8aa;margin-top:22px;letter-spacing:.5px}
+#eq{font-size:52px;font-weight:700;letter-spacing:-1px;margin-top:6px}
+#ans{height:70px;margin:16px auto 0;width:240px;border-radius:20px;background:#2b3a33;font-size:42px;font-weight:700;display:flex;align-items:center;justify-content:center;color:#ffd77a}
+#ans.bad{animation:shake .4s;background:#6b2e24}
+#ans.ok{background:#2e6b4f;color:#fff}
+@keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+#pad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:20px 6px 0}
+#pad button{height:60px;border-radius:18px;background:#2b3a33;font-size:26px;font-weight:600;color:#f4eee0}
+#pad button:active{background:#4b6a5b}
+#gDur,#gOut{display:none;margin-top:30px}
+#gDur .q{font-size:21px;font-weight:600}
+#durs{display:flex;gap:10px;justify-content:center;margin-top:16px;flex-wrap:wrap}
+#durs button{padding:14px 20px;border-radius:18px;background:#2b3a33;font-size:19px;font-weight:700;color:#f4eee0}
+#durs button:disabled{opacity:.3}
+#gNext{font-size:14px;color:#9fb8aa;margin-top:18px;line-height:1.5}
+#gNext b{color:#ffd77a}
+#gOut .big{font-size:24px;font-weight:700}
+#gOut .btn{margin-top:12px}
+#gCancel{margin-top:22px;color:#9fb8aa;font-size:15px;padding:10px}
+/* reading */
+#read{text-align:center}
+#rBook{font-family:'Lora',serif;font-style:italic;font-size:30px;margin-top:6px}
+#ring{position:relative;width:260px;height:260px;margin:26px auto 0}
+#ring svg{position:absolute;inset:0}
+#ring .c{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+#ring .c b{font-size:54px;font-weight:700;letter-spacing:-1px}
+#ring .c span{font-size:14px;color:#6b7a71;margin-top:2px}
+#rState{margin-top:20px;font-size:17px;font-weight:600}
+#rState.on{color:#2e6b4f}
+#rEarn{font-size:15px;color:#6b7a71;margin-top:6px}
+#rEnd{display:none;margin-top:18px;text-align:left}
+#rEnd.on{display:block}
+.fld{display:block;width:100%;height:50px;border-radius:14px;border:0;outline:0;background:#e7e0cf;padding:0 16px;font-size:17px;margin-top:6px;color:#1f2a25}
+label.lb{display:block;font-size:13px;color:#6b7a71;font-weight:600;margin-top:12px}
+/* write */
+#wGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+#wGrid img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:10px;background:#d9d2c1}
+/* stats */
+#chart{display:flex;align-items:flex-end;gap:10px;height:220px;margin-top:22px;border-bottom:2px solid #d9d2c1}
+#chart .d{flex:1;display:flex;gap:3px;align-items:flex-end;height:100%;position:relative}
+#chart .d i{flex:1;border-radius:5px 5px 0 0;display:block;min-height:2px}
+#chart .x{position:absolute;bottom:-24px;left:0;right:0;text-align:center;font-size:12px;color:#7d8b83}
+#legend{display:flex;gap:18px;margin-top:34px;font-size:14px;color:#3d4a43}
+#legend span{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:18px}
+.tiles div{border-radius:16px;background:#e7e0cf;padding:12px;font-size:13px;color:#6b7a71}
+.tiles b{display:block;font-size:22px;color:#1f2a25;margin-top:2px}
+/* setup / settings */
+.step{display:flex;gap:14px;align-items:center;border-radius:18px;background:#e7e0cf;padding:14px 16px;margin-top:10px;width:100%;text-align:left}
+.step .d{width:30px;height:30px;border-radius:50%;background:#d9d2c1;display:flex;align-items:center;justify-content:center;font-weight:700;flex-shrink:0}
+.step.ok .d{background:#2e6b4f;color:#fff}
+.step .t{flex:1;font-size:16px;font-weight:600}
+.step .t small{display:block;font-size:13px;color:#6b7a71;font-weight:400;margin-top:2px;line-height:1.4}
+.note{font-size:13.5px;color:#6b7a71;line-height:1.55;margin-top:10px}
+.note b{color:#1f2a25}
+.stepper{display:flex;align-items:center;justify-content:space-between;padding:12px 2px;border-bottom:1px solid #e7e0cf;font-size:15.5px}
+.stepper .ctl{display:flex;align-items:center;gap:10px}
+.stepper button{width:36px;height:36px;border-radius:50%;background:#e7e0cf;font-size:20px;font-weight:600}
+.stepper b{min-width:44px;text-align:center}
+.back{align-self:flex-start;font-size:15px;color:#6b7a71;padding:6px 0;margin-bottom:6px}
+.dark .back{color:#9fb8aa}
+#toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,10px);background:#1f2a25;color:#f4eee0;font-size:14px;padding:11px 16px;border-radius:20px;opacity:0;transition:opacity .25s,transform .25s;z-index:50;max-width:92vw;text-align:center;pointer-events:none}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+#menu{position:fixed;inset:0;background:rgba(0,0,0,.35);display:none;align-items:flex-end;z-index:40}
+#menu.on{display:flex}
+#menu .m{width:100%;background:#f4eee0;border-radius:24px 24px 0 0;padding:18px 20px 26px}
+#menu .m h3{font-size:18px;margin-bottom:8px}
+#menu .m button{display:block;width:100%;text-align:left;padding:14px 4px;border-top:1px solid #e7e0cf;font-size:16px}
+</style></head>
+<body>
+<!-- HOME -->
+<div class="v on" id="home">
+ <div id="hTop"><div><div id="clock">--:--</div><div id="date"></div></div><button class="iconbtn" id="toStats">▤</button></div>
+ <div id="chips"></div>
+ <div id="setupNag">⚠ Finish setup so locks really work → tap here</div>
+ <div id="unlockBar"><span id="ubTxt"></span><button id="lockNow">Lock now</button></div>
+ <div id="bookCard"><div class="cov"></div><div style="flex:1;min-width:0"><div class="l">Now reading</div><div class="n" id="bTitle"></div><div class="p" id="bPage"></div><div class="bar"><i id="bBar"></i></div></div></div>
+ <div class="sec">Always open</div><div class="grid" id="essGrid"></div>
+ <div class="sec" id="lkSec">Locked · solve to open</div><div class="grid" id="lkGrid"></div>
+ <div id="hActions">
+  <button class="btn" id="toRead">📖 Start reading session</button>
+  <div class="row"><button class="btn l" id="toWrite">✍ I wrote a page</button><button class="btn l" id="toDrawer">⋯ All apps</button></div>
+ </div>
+</div>
+<!-- DRAWER -->
+<div class="v" id="drawer">
+ <button class="back" data-go="home">‹ Home</button><h2>All apps</h2>
+ <div class="sub">Tap to open · long-press to set Always open / Locked</div>
+ <input id="search" placeholder="Search apps" autocomplete="off">
+ <div id="dList" style="margin-top:8px"></div>
+</div>
+<!-- PICKER -->
+<div class="v" id="picker">
+ <button class="back" id="pkBack">‹ Back</button><h2 id="pkTitle"></h2><div class="sub" id="pkSub"></div>
+ <input id="pkSearch" class="fld" placeholder="Search apps" style="margin-top:12px">
+ <div id="pkList" style="margin-top:6px;padding-bottom:80px"></div>
+ <button class="btn g" id="pkDone" style="position:fixed;left:22px;right:22px;bottom:18px;width:auto">Done</button>
+</div>
+<!-- GATE -->
+<div class="v dark" id="gate">
+ <div id="gHead"></div><img id="gIcon" alt=""><div><span id="gBal"></span></div>
+ <div id="gSolve"><div id="gStep"></div><div id="eq"></div><div id="ans"></div>
+  <div id="pad"><button>1</button><button>2</button><button>3</button><button>4</button><button>5</button><button>6</button><button>7</button><button>8</button><button>9</button><button>⌫</button><button>0</button><button>✓</button></div></div>
+ <div id="gDur"><div class="q">Correct ✓ For how long?</div><div id="durs"></div><div id="gNext"></div></div>
+ <div id="gOut"><div class="big">You’re out of minutes</div><div class="sub" style="margin:8px 0 10px">Earn more with a real book or your notebook.</div>
+  <button class="btn y" id="oRead">📖 Read to earn</button><button class="btn l" id="oWrite">✍ Write a page (+<span class="wm">5</span> min)</button><button class="btn l" id="oEmerg">⚠ Emergency 5 min (hard maths)</button></div>
+ <button id="gCancel">Not now — take me home</button>
+</div>
+<!-- READING -->
+<div class="v" id="read">
+ <button class="back" id="rBack">‹ Home</button>
+ <div class="sec" style="margin-top:4px">Reading session</div><div id="rBook"></div>
+ <div id="ring"><svg viewBox="0 0 260 260"><circle cx="130" cy="130" r="112" fill="none" stroke="#e1dac8" stroke-width="14"/><circle id="arc" cx="130" cy="130" r="112" fill="none" stroke="#2e6b4f" stroke-width="14" stroke-linecap="round" stroke-dasharray="703.7" stroke-dashoffset="703.7" transform="rotate(-90 130 130)"/></svg>
+  <div class="c"><b id="rTime">00:00</b><span id="rGoal"></span></div></div>
+ <div id="rState">Put the phone face down to start</div><div id="rEarn"></div>
+ <div id="rEnd"><label class="lb">Which page are you on now?</label><input class="fld" id="rPage" type="number" inputmode="numeric">
+  <button class="btn g" id="rSave" style="margin-top:14px">Save session</button></div>
+ <button class="btn l" id="rStop" style="margin-top:auto">Finish reading</button>
+</div>
+<!-- WRITING -->
+<div class="v" id="write">
+ <button class="back" data-go="home">‹ Home</button><h2>Write a page</h2>
+ <div class="sub">Write in your notebook — a diary page, a story, notes from what you read. Then photograph it to earn <b id="wMin">5</b> minutes.</div>
+ <div class="card" style="margin-top:16px;font-size:15px" id="wToday"></div>
+ <button class="btn g" id="wSnap" style="margin-top:14px">📷 Photograph my page</button>
+ <div class="sec">Your journal</div><div id="wGrid"></div>
+</div>
+<!-- STATS -->
+<div class="v" id="stats">
+ <button class="back" data-go="home">‹ Home</button><h2>Your week</h2><div class="sub" id="sRange"></div>
+ <div id="chart"></div>
+ <div id="legend"><div><span style="background:#2e6b4f"></span>Read & write</div><div><span style="background:#d9a8a0"></span>Unlocked apps</div></div>
+ <div class="tiles" id="sTiles"></div>
+ <button class="btn l" id="toSettings" style="margin-top:24px">⚙ Settings</button>
+</div>
+<!-- SETTINGS -->
+<div class="v" id="settings">
+ <button class="back" data-go="stats">‹ Back</button><h2>Settings</h2>
+ <div class="sec">Setup</div><div id="setSteps"></div>
+ <div class="sec">Your rules</div><div id="rules"></div>
+ <div class="note">Earned minutes carry over to the next day, up to the cap. The daily free minutes are added each morning.</div>
+</div>
+<!-- SETUP -->
+<div class="v" id="setup">
+ <h2>Welcome to Vaayana</h2><div class="sub">Five quick steps. You can change everything later.</div>
+ <div id="suSteps"></div>
+ <button class="btn g" id="suDone" style="margin-top:18px">Start</button>
+ <div class="note" id="suNote"></div>
+</div>
+<div id="menu"><div class="m" id="menuBox"></div></div>
+<div id="toast"></div>
+<script>
+(function(){
+'use strict';
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const B=window.Android;
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const pad2=n=>String(n).padStart(2,'0');
+const dkey=d=>d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate());
+const today=()=>dkey(new Date());
+const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const DOWS=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+
+// ================= state =================
+let S={v:1,setup:false,essentials:[],locked:[],book:{title:'',total:0,page:0},balance:15,lastDay:'',
+ rules:{allowance:15,readFor:20,readEarn:10,writeEarn:5,maxWrites:4,cap:90,emergencies:2},days:{},photos:[]};
+function load(){let raw=null;try{raw=B?B.loadData():localStorage.getItem('vaayana.v1')}catch(e){}
+ try{const r=JSON.parse(raw);if(r&&r.v){S=Object.assign(S,r);S.rules=Object.assign({allowance:15,readFor:20,readEarn:10,writeEarn:5,maxWrites:4,cap:90,emergencies:2},r.rules||{})}}catch(e){}}
+function save(){const j=JSON.stringify(S);try{if(B)B.saveData(j);else localStorage.setItem('vaayana.v1',j)}catch(e){}}
+function day(k){k=k||today();return S.days[k]||(S.days[k]={read:0,pages:0,written:0,unlocks:0,used:0,emerg:0})}
+function rollover(){const t=today();if(S.lastDay!==t){if(S.lastDay)S.balance=Math.min(S.rules.cap,Math.min(S.balance,S.rules.cap)+S.rules.allowance);else S.balance=S.rules.allowance;S.lastDay=t;
+ const keep=Object.keys(S.days).sort().slice(-120);const nd={};keep.forEach(k=>nd[k]=S.days[k]);S.days=nd;save()}}
+const fmtMin=m=>{m=Math.max(0,Math.floor(m));return m>=60?Math.floor(m/60)+'h '+(m%60)+'m':m+' min'};
+
+// ================= native helpers (with browser fallbacks) =================
+let APPS=[];const ICON={};
+function loadApps(){try{APPS=B?JSON.parse(B.listApps()):DEMO_APPS}catch(e){APPS=[]}APPS.sort((a,b)=>a.label.localeCompare(b.label))}
+const DEMO_APPS=[['Phone','com.android.dialer'],['Messages','com.google.android.apps.messaging'],['GPay','com.google.android.apps.nbu.paisa.user'],['Camera','com.android.camera'],['WhatsApp','com.whatsapp'],['Instagram','com.instagram.android'],['YouTube','com.google.android.youtube'],['Facebook','com.facebook.katana'],['Maps','com.google.android.apps.maps'],['Chrome','com.android.chrome'],['Clock','com.google.android.deskclock'],['Settings','com.android.settings'],['Snapchat','com.snapchat.android'],['Ludo King','com.ludo.king']].map(([label,pkg])=>({label,pkg}));
+const label=p=>(APPS.find(a=>a.pkg===p)||{label:p.split('.').pop()}).label;
+function icon(p){if(ICON[p]!==undefined)return ICON[p];let u='';try{u=B?B.appIcon(p):''}catch(e){}ICON[p]=u;return u}
+function iconHTML(p,cls){const u=icon(p);return u?`<img src="${u}" alt="">`:`<div class="ph"></div>`}
+function launch(p){if(B){if(!B.launch(p))toast('Could not open '+label(p))}else toast('(demo) opening '+label(p))}
+const unlockUntil=()=>B?B.unlockUntil():(+localStorage.getItem('vaayana.until')||0);
+const unlocked=()=>unlockUntil()>Date.now();
+function setUnlock(min){if(B)B.unlockFor(min);else localStorage.setItem('vaayana.until',Date.now()+min*60000)}
+function relock(){if(B)B.relock();else localStorage.setItem('vaayana.until',0)}
+function pushLocked(){if(B)B.setLocked(JSON.stringify(S.locked))}
+const guardOn=()=>B?B.guardOn():false, isHome=()=>B?B.isDefaultHome():false;
+
+// ================= UI basics =================
+let cur='home',prevView='home';
+function go(v){$$('.v').forEach(x=>x.classList.toggle('on',x.id===v));if(v!==cur)prevView=cur;cur=v;
+ ({home:drawHome,drawer:drawDrawer,stats:drawStats,settings:drawSettings,write:drawWrite,setup:drawSetup}[v]||(()=>{}))();
+ const el=$('#'+v);if(el)el.scrollTop=0}
+$$('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
+let tT;function toast(m,ms){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tT);tT=setTimeout(()=>t.classList.remove('on'),ms||2600)}
+function menu(title,items){$('#menuBox').innerHTML=`<h3>${esc(title)}</h3>`+items.map((it,i)=>`<button data-i="${i}">${esc(it[0])}</button>`).join('');$('#menu').classList.add('on');
+ $$('#menuBox button').forEach(b=>b.onclick=()=>{$('#menu').classList.remove('on');items[+b.dataset.i][1]()})}
+$('#menu').onclick=e=>{if(e.target.id==='menu')$('#menu').classList.remove('on')};
+function longPress(el,fn){let t;el.addEventListener('pointerdown',()=>{t=setTimeout(()=>{t=null;el.dataset.lp=1;fn()},550)});['pointerup','pointercancel','pointerleave'].forEach(e=>el.addEventListener(e,()=>clearTimeout(t)));
+ el.addEventListener('click',e=>{if(el.dataset.lp){e.stopImmediatePropagation();delete el.dataset.lp}},true);el.addEventListener('contextmenu',e=>e.preventDefault())}
+
+// ================= HOME =================
+function tick(){const d=new Date();$('#clock').textContent=pad2(d.getHours())+':'+pad2(d.getMinutes());$('#date').textContent=DOWS[d.getDay()]+', '+d.getDate()+' '+MON[d.getMonth()];
+ const ub=$('#unlockBar');if(unlocked()){const m=Math.ceil((unlockUntil()-Date.now())/60000);$('#ubTxt').textContent='🔓 Locked apps open · '+m+' min left';ub.classList.add('on')}else ub.classList.remove('on')}
+setInterval(()=>{if(cur==='home')tick()},10000);
+function drawHome(){rollover();tick();
+ const d=day();
+ $('#chips').innerHTML=`<div>⏳ <b>${fmtMin(S.balance)}</b> to spend</div><div>📖 <b>${fmtMin(d.read)}</b> read</div>${d.written?`<div>✍ <b>${d.written}</b> page${d.written>1?'s':''}</div>`:''}<div>🔓 ${d.unlocks} unlock${d.unlocks===1?'':'s'}</div>`;
+ $('#setupNag').classList.toggle('on',!!B&&(!guardOn()));
+ const b=S.book;$('#bTitle').textContent=b.title||'Add the book you’re reading';
+ $('#bPage').textContent=b.title?(b.total?`page ${b.page} of ${b.total}`:`page ${b.page}`):'tap to set';
+ $('#bBar').style.width=(b.total?Math.min(100,b.page/b.total*100):0)+'%';
+ $('#essGrid').innerHTML=S.essentials.filter(p=>APPS.some(a=>a.pkg===p)).map(p=>`<button class="app" data-p="${p}">${iconHTML(p)}<span>${esc(label(p))}</span></button>`).join('')||'<div class="note">Pick apps in Settings</div>';
+ const lk=S.locked.filter(p=>APPS.some(a=>a.pkg===p));$('#lkSec').style.display=lk.length?'':'none';
+ $('#lkGrid').innerHTML=lk.map(p=>`<button class="app ${unlocked()?'':'lk'}" data-p="${p}">${iconHTML(p)}${unlocked()?'':'<div class="lock">🔒</div>'}<span>${esc(label(p))}</span></button>`).join('');
+ $$('#essGrid .app').forEach(a=>{a.onclick=()=>launch(a.dataset.p);longPress(a,()=>appMenu(a.dataset.p))});
+ $$('#lkGrid .app').forEach(a=>{a.onclick=()=>openLocked(a.dataset.p);longPress(a,()=>appMenu(a.dataset.p))});
+}
+$('#bookCard').onclick=bookMenu;$('#setupNag').onclick=()=>go('settings');
+$('#lockNow').onclick=()=>{relock();drawHome();toast('Locked again 👍')};
+$('#toRead').onclick=startReading;$('#toWrite').onclick=()=>go('write');$('#toDrawer').onclick=()=>go('drawer');$('#toStats').onclick=()=>go('stats');
+function openLocked(p){if(unlocked())launch(p);else openGate(p,false)}
+function bookMenu(){
+ const f=`<label class="lb">Book title</label><input class="fld" id="bkT" value="${esc(S.book.title)}" placeholder="e.g. Randamoozham"><label class="lb">Total pages</label><input class="fld" id="bkN" type="number" inputmode="numeric" value="${S.book.total||''}"><label class="lb">Page you’re on</label><input class="fld" id="bkP" type="number" inputmode="numeric" value="${S.book.page||''}">`;
+ $('#menuBox').innerHTML=`<h3>What are you reading?</h3>${f}<button class="btn g" id="bkSave" style="margin-top:16px">Save</button>`;$('#menu').classList.add('on');
+ $('#bkSave').onclick=()=>{const t=$('#bkT').value.trim();if(t&&t!==S.book.title)S.book={title:t,total:0,page:0};S.book.title=t;S.book.total=+$('#bkN').value||0;S.book.page=+$('#bkP').value||0;save();$('#menu').classList.remove('on');if(cur==='setup')drawSetup();else drawHome()}}
+
+// ================= DRAWER =================
+function tagOf(p){return S.essentials.includes(p)?'<span class="tag e">Always open</span>':S.locked.includes(p)?'<span class="tag k">🔒 Locked</span>':''}
+function drawDrawer(){const q=$('#search').value.trim().toLowerCase();
+ $('#dList').innerHTML=APPS.filter(a=>!q||a.label.toLowerCase().includes(q)).map(a=>`<div class="li" data-p="${a.pkg}">${iconHTML(a.pkg)}<div class="n">${esc(a.label)}</div>${tagOf(a.pkg)}</div>`).join('');
+ $$('#dList .li').forEach(r=>{r.onclick=()=>{const p=r.dataset.p;if(S.locked.includes(p))openLocked(p);else launch(p)};longPress(r,()=>appMenu(r.dataset.p))})}
+$('#search').addEventListener('input',drawDrawer);
+function appMenu(p){menu(label(p),[
+ ['✓ Always open (never locked)',()=>setKind(p,'e')],['🔒 Lock it (maths + minutes)',()=>setKind(p,'k')],['○ Normal (open freely, not on home)',()=>setKind(p,'n')]])}
+function setKind(p,k){S.essentials=S.essentials.filter(x=>x!==p);S.locked=S.locked.filter(x=>x!==p);if(k==='e')S.essentials.push(p);if(k==='k')S.locked.push(p);save();pushLocked();
+ ({home:drawHome,drawer:drawDrawer}[cur]||(()=>{}))();toast(label(p)+(k==='e'?' is always open':k==='k'?' is locked':' is normal'))}
+
+// ================= PICKER =================
+let pk=null;
+function openPicker(kind,back){pk={kind,back,sel:new Set(kind==='e'?S.essentials:S.locked)};$('#pkTitle').textContent=kind==='e'?'Always open':'Apps to lock';
+ $('#pkSub').textContent=kind==='e'?'These open instantly, even when you’re out of minutes. Calls, payments, messages, maps…':'These need maths and minutes to open. Social media, videos, games…';
+ $('#pkSearch').value='';go('picker');drawPicker()}
+function drawPicker(){const q=$('#pkSearch').value.trim().toLowerCase();const other=pk.kind==='e'?S.locked:S.essentials;
+ const list=APPS.filter(a=>!q||a.label.toLowerCase().includes(q)).sort((a,b)=>(pk.sel.has(b.pkg)-pk.sel.has(a.pkg))||a.label.localeCompare(b.label));
+ $('#pkList').innerHTML=list.map(a=>`<div class="li" data-p="${a.pkg}">${iconHTML(a.pkg)}<div class="n">${esc(a.label)}${other.includes(a.pkg)?`<div style="font-size:12px;color:#a09482">${pk.kind==='e'?'currently locked':'currently always open'}</div>`:''}</div><div class="ck ${pk.sel.has(a.pkg)?'on':''} ${pk.kind==='k'?'k':''}">${pk.sel.has(a.pkg)?'✓':''}</div></div>`).join('');
+ $$('#pkList .li').forEach(r=>r.onclick=()=>{const p=r.dataset.p;pk.sel.has(p)?pk.sel.delete(p):pk.sel.add(p);drawPicker()})}
+$('#pkSearch').addEventListener('input',drawPicker);
+$('#pkBack').onclick=()=>go(pk.back);
+$('#pkDone').onclick=()=>{const sel=[...pk.sel];if(pk.kind==='e'){S.essentials=sel;S.locked=S.locked.filter(p=>!pk.sel.has(p))}else{S.locked=sel;S.essentials=S.essentials.filter(p=>!pk.sel.has(p))}save();pushLocked();go(pk.back)};
+
+// ================= GATE (maths) =================
+let G=null;
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+function problem(level){
+ if(level<=0){const a=rnd(12,49),b=rnd(3,9);return [`${a} × ${b}`,a*b]}
+ if(level===1){const a=rnd(13,39),b=rnd(12,19);return [`${a} × ${b}`,a*b]}
+ if(level===2){const a=rnd(120,480),b=rnd(4,9),c=rnd(11,89);return [`${a} × ${b} + ${c}`,a*b+c]}
+ if(level===3){const a=rnd(120,480),b=rnd(13,29);return [`${a} × ${b}`,a*b]}
+ const a=rnd(210,890),b=rnd(23,79),c=rnd(110,990);return [`${a} × ${b} − ${c}`,a*b-c]}
+function plan(unlocksToday,emergency){if(emergency)return [4,4,3];const n=unlocksToday;return n===0?[0]:n===1?[1]:n===2?[2]:n===3?[3,1]:[4,3]}
+function openGate(pkg,timeup,emergency){rollover();
+ const d=day();
+ G={pkg,emergency:!!emergency,steps:plan(d.unlocks,emergency),i:0,input:''};
+ $('#gHead').innerHTML=timeup?`⏰ Time’s up for <b>${esc(label(pkg))}</b>`:`<b>${esc(label(pkg))}</b> is locked · unlock ${d.unlocks+1} today`;
+ const ic=icon(pkg);$('#gIcon').src=ic||'';$('#gIcon').style.visibility=ic?'visible':'hidden';
+ $('#gBal').textContent=emergency?'Emergency unlock · '+(S.rules.emergencies-d.emerg)+' left today':'You have '+fmtMin(S.balance)+' to spend';
+ $('#gDur').style.display='none';$('#gOut').style.display='none';$('#gSolve').style.display='';
+ if(!emergency&&S.balance<5){$('#gSolve').style.display='none';$('#gOut').style.display='block';$$('.wm').forEach(e=>e.textContent=S.rules.writeEarn);
+  $('#oEmerg').style.display=d.emerg<S.rules.emergencies?'':'none'}
+ else newProblem();
+ go('gate')}
+function newProblem(){const [q,a]=problem(G.steps[G.i]);G.q=q;G.a=a;G.input='';$('#eq').textContent=q+' = ?';$('#ans').textContent='';$('#ans').className='';
+ $('#gStep').textContent=G.steps.length>1?`Problem ${G.i+1} of ${G.steps.length}`:'Solve to continue'}
+$$('#pad button').forEach(b=>b.onclick=()=>{if(!G)return;const k=b.textContent;
+ if(k==='⌫')G.input=G.input.slice(0,-1);else if(k==='✓')return check();else if(G.input.length<7)G.input+=k;$('#ans').textContent=G.input;$('#ans').className=''});
+function check(){if(!G.input)return;
+ if(+G.input===G.a){$('#ans').className='ok';$('#ans').textContent=G.input+' ✓';if(navigator.vibrate)navigator.vibrate(15);
+  setTimeout(()=>{G.i++;if(G.i<G.steps.length)newProblem();else solved()},450)}
+ else{$('#ans').className='bad';if(navigator.vibrate)navigator.vibrate([30,50,30]);setTimeout(()=>{toast('Not quite — here’s a new one');newProblem()},500)}}
+function solved(){$('#gSolve').style.display='none';
+ if(G.emergency){const d=day();d.emerg++;d.unlocks++;d.used+=5;save();grant(5);return}
+ $('#gDur').style.display='block';
+ $('#durs').innerHTML=[5,10,15,30].map(m=>`<button data-m="${m}" ${m>S.balance?'disabled':''}>${m} min</button>`).join('');
+ const nd=plan(day().unlocks+1);$('#gNext').innerHTML=`Your next unlock today will be harder: <b>${problem(nd[0])[0]}</b>${nd.length>1?' + one more':''}`;
+ $$('#durs button').forEach(b=>b.onclick=()=>{const m=+b.dataset.m;const d=day();S.balance-=m;d.unlocks++;d.used+=m;save();grant(m)})}
+function grant(m){setUnlock(m);toast('Unlocked for '+m+' min');const p=G.pkg;G=null;go('home');setTimeout(()=>launch(p),250)}
+$('#gCancel').onclick=()=>{G=null;go('home')};
+$('#oRead').onclick=()=>startReading();$('#oWrite').onclick=()=>go('write');
+$('#oEmerg').onclick=()=>openGate(G.pkg,false,true);
+window.vaayana={gate(pkg,timeup){loadApps();openGate(pkg,!!timeup)},home(){if(cur!=='read')go('home')},back(){if(cur==='read')return;if(cur==='gate'){G=null;go('home');return}if(cur==='picker'){go(pk.back);return}if(cur!=='home')go(cur==='settings'?'stats':'home')},
+ face(on){R&&R.face(!!on)},photo(uri){onPhoto(uri)},resume(){if(cur==='home')drawHome();if(cur==='setup')drawSetup();if(cur==='settings')drawSettings()}};
+
+// ================= READING =================
+let R=null;
+function startReading(){if(!S.book.title){bookMenu();toast('First, add the book you’re reading');return}
+ R={ms:0,faceDown:false,last:Date.now(),timer:null,face(on){this.acc();this.faceDown=on;draw()},acc(){const n=Date.now();if(this.faceDown)this.ms+=n-this.last;this.last=n}};
+ $('#rBook').textContent=S.book.title;$('#rEnd').classList.remove('on');$('#rStop').style.display='';$('#rPage').value=S.book.page||'';
+ if(B){B.startSensor();B.keepScreen(true)}
+ R.timer=setInterval(()=>{R.acc();draw()},1000);go('read');draw();
+ if(!B)toast('(demo) face-down sensor only works on the phone')}
+function draw(){if(!R)return;const sec=Math.floor(R.ms/1000);$('#rTime').textContent=pad2(Math.floor(sec/60))+':'+pad2(sec%60);
+ const goal=S.rules.readFor*60;const prog=sec===0?0:((sec-1)%goal+1)/goal;$('#arc').style.strokeDashoffset=703.7*(1-prog);
+ const earned=Math.floor(sec/60*S.rules.readEarn/S.rules.readFor);
+ $('#rGoal').textContent=R.faceDown?'reading…':'paused';
+ $('#rState').textContent=R.faceDown?'Reading — phone is face down 📖':'Put the phone face down to keep counting';$('#rState').className=R.faceDown?'on':'';
+ $('#rEarn').textContent=`Earned so far: ${earned} min · ${S.rules.readFor} min reading = ${S.rules.readEarn} min`}
+function stopSensor(){if(B){B.stopSensor();B.keepScreen(false)}if(R&&R.timer)clearInterval(R.timer)}
+$('#rStop').onclick=()=>{R.acc();stopSensor();R.faceDown=false;draw();$('#rStop').style.display='none';$('#rEnd').classList.add('on');$('#rState').textContent='Session finished'};
+$('#rBack').onclick=()=>{if(R&&R.ms>60000&&$('#rEnd').classList.contains('on')===false){$('#rStop').click();return}stopSensor();R=null;go('home')};
+$('#rSave').onclick=()=>{const min=Math.floor(R.ms/60000);const earned=Math.floor(min*S.rules.readEarn/S.rules.readFor);const d=day();
+ const np=+$('#rPage').value||S.book.page;const pages=Math.max(0,np-(S.book.page||0));
+ d.read+=min;d.pages+=pages;S.book.page=np;S.balance=Math.min(S.rules.cap,S.balance+earned);save();R=null;go('home');
+ toast(earned?`+${earned} min earned · ${min} min read${pages?` · ${pages} pages`:''} 🎉`:`${min} min read — read ${S.rules.readFor} min to earn ${S.rules.readEarn}`,4000)};
+
+// ================= WRITING =================
+function drawWrite(){const d=day();$('#wMin').textContent=S.rules.writeEarn;
+ $('#wToday').innerHTML=`Today: <b>${d.written}</b> page${d.written===1?'':'s'} written · up to ${S.rules.maxWrites} pages a day earn minutes`;
+ $('#wGrid').innerHTML=S.photos.slice().reverse().slice(0,30).map(p=>`<img src="${esc(p.uri)}" alt="">`).join('')||'<div class="note">Your page photos will appear here.</div>'}
+$('#wSnap').onclick=()=>{if(B)B.takePhoto();else onPhoto('data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="60" height="80"><rect width="60" height="80" fill="#fbf8ef"/><g stroke="#2d3a6b" stroke-width="2">'+[14,24,34,44,54].map(y=>`<line x1="8" y1="${y}" x2="${30+Math.random()*24}" y2="${y}"/>`).join('')+'</g></svg>'))};
+function onPhoto(uri){if(!uri){toast('No photo taken');return}const d=day();S.photos.push({uri,day:today()});if(S.photos.length>300)S.photos.shift();
+ let msg='Saved to your journal';if(d.written<S.rules.maxWrites){S.balance=Math.min(S.rules.cap,S.balance+S.rules.writeEarn);msg=`+${S.rules.writeEarn} min earned ✍`}d.written++;save();drawWrite();toast(msg,3000)}
+
+// ================= STATS =================
+function drawStats(){rollover();const days=[];for(let i=6;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);days.push(d)}
+ const vals=days.map(d=>{const x=S.days[dkey(d)]||{};return {r:(x.read||0)+(x.written||0)*10,u:x.used||0,d}});
+ const mx=Math.max(30,...vals.map(v=>Math.max(v.r,v.u)));
+ $('#sRange').textContent=days[0].getDate()+' '+MON[days[0].getMonth()]+' – '+days[6].getDate()+' '+MON[days[6].getMonth()];
+ $('#chart').innerHTML=vals.map(v=>`<div class="d"><i style="background:#2e6b4f;height:${v.r/mx*100}%"></i><i style="background:#d9a8a0;height:${v.u/mx*100}%"></i><div class="x">${DOWS[v.d.getDay()][0]}</div></div>`).join('');
+ const wk=days.map(d=>S.days[dkey(d)]||{});const sum=k=>wk.reduce((s,x)=>s+(x[k]||0),0);
+ let streak=0;for(let i=0;i<400;i++){const d=new Date();d.setDate(d.getDate()-i);const x=S.days[dkey(d)];if(x&&(x.read>=10||x.written>0))streak++;else if(i>0)break}
+ $('#sTiles').innerHTML=`<div>Read<b>${fmtMin(sum('read'))}</b></div><div>Pages<b>${sum('pages')}</b></div><div>Written<b>${sum('written')}</b></div><div>Unlocked<b>${fmtMin(sum('used'))}</b></div><div>Unlocks<b>${sum('unlocks')}</b></div><div>Streak<b>${streak} day${streak===1?'':'s'}</b></div>`}
+$('#toSettings').onclick=()=>go('settings');
+
+// ================= SETUP & SETTINGS =================
+function stepsHTML(){const g=guardOn(),h=isHome();return [
+ ['1',S.essentials.length>0,'Always-open apps',`${S.essentials.length} chosen — calls, GPay, messages…`,'ess'],
+ ['2',S.locked.length>0,'Apps to lock',`${S.locked.length} chosen — social media, videos, games…`,'lock'],
+ ['3',g,'Turn on the guard',g?'On — locked apps can’t be opened from anywhere':'Needed so locked apps can’t be opened from notifications','guard'],
+ ['4',h,'Make Vaayana your home screen',h?'Done':'So you see your book, not app icons, when you unlock','home'],
+ ['5',!!S.book.title,'Your current book',S.book.title||'Add the book you’re reading','book']
+ ].map(s=>`<button class="step ${s[1]?'ok':''}" data-a="${s[4]}"><div class="d">${s[1]?'✓':s[0]}</div><div class="t">${s[2]}<small>${esc(s[3])}</small></div></button>`).join('')}
+function bindSteps(root,back){$$(root+' .step').forEach(b=>b.onclick=()=>{const a=b.dataset.a;
+ if(a==='ess')openPicker('e',back);else if(a==='lock')openPicker('k',back);else if(a==='book')bookMenu();
+ else if(a==='guard')guardHelp();else if(a==='home'){if(B)B.openHomeSettings();else toast('(demo) opens Home app settings')}})}
+function guardHelp(){$('#menuBox').innerHTML=`<h3>Turn on the guard</h3><div class="note" style="font-size:14.5px;color:#1f2a25;line-height:1.7">
+ The guard notices when a locked app opens (from anywhere) and shows the maths screen. It only sees <b>which app</b> is open — never what’s on screen.<br><br>
+ 1. Tap <b>Open settings</b> → <b>Installed apps / Downloaded apps</b> → <b>Vaayana guard</b> → turn it <b>On</b>.<br>
+ 2. If it’s greyed out (“Restricted setting”): go to <b>Settings → Apps → Vaayana → ⋮ (top right) → Allow restricted settings</b>, then try step 1 again.</div>
+ <div class="row" style="margin-top:14px"><button class="btn l" id="gaInfo">App info</button><button class="btn g" id="gaOpen">Open settings</button></div>`;
+ $('#menu').classList.add('on');$('#gaOpen').onclick=()=>{$('#menu').classList.remove('on');if(B)B.openAccessibilitySettings()};$('#gaInfo').onclick=()=>{$('#menu').classList.remove('on');if(B)B.openAppInfo()}}
+function drawSetup(){if(!S.essentials.length&&!S._pre){S._pre=1;prefill()}$('#suSteps').innerHTML=stepsHTML();bindSteps('#suSteps','setup');
+ $('#suNote').innerHTML='Steps 3 and 4 make the locks strong. You can skip them and come back from Settings.'}
+$('#suDone').onclick=()=>{S.setup=true;rollover();save();pushLocked();go('home')};
+function drawSettings(){$('#setSteps').innerHTML=stepsHTML();bindSteps('#setSteps','settings');
+ const R_=[['allowance','Free minutes each day',0,60,5],['readFor','Minutes of reading…',5,60,5],['readEarn','…earn this many app minutes',1,60,1],['writeEarn','Minutes per written page',1,30,1],['maxWrites','Pages that earn per day',1,10,1],['cap','Most minutes you can save up',15,240,15],['emergencies','Emergency unlocks per day',0,5,1]];
+ $('#rules').innerHTML=R_.map(r=>`<div class="stepper"><span>${r[1]}</span><div class="ctl"><button data-k="${r[0]}" data-d="-${r[4]}">−</button><b>${S.rules[r[0]]}</b><button data-k="${r[0]}" data-d="${r[4]}">+</button></div></div>`).join('')+
+  `<div class="stepper"><span>Minutes available now</span><b>${fmtMin(S.balance)}</b></div>`;
+ $$('#rules button').forEach(b=>b.onclick=()=>{const r=R_.find(x=>x[0]===b.dataset.k);S.rules[r[0]]=Math.max(r[2],Math.min(r[3],S.rules[r[0]]+(+b.dataset.d)));save();drawSettings()})}
+function prefill(){
+ const D=B?(()=>{try{return JSON.parse(B.defaults())}catch(e){return {}}})():{dialer:'com.android.dialer',sms:'com.google.android.apps.messaging',camera:'com.android.camera'};
+ const have=p=>p&&APPS.some(a=>a.pkg===p);
+ const ess=[D.dialer,D.sms,'com.google.android.apps.nbu.paisa.user','com.phonepe.app','net.one97.paytm',D.camera,'com.whatsapp','com.google.android.apps.maps','com.google.android.deskclock'].filter(have);
+ const lock=['com.instagram.android','com.google.android.youtube','com.facebook.katana','com.snapchat.android','in.mohalla.video','in.mohalla.sharechat','com.eterno.shortvideos','com.twitter.android','com.reddit.frontpage','com.netflix.mediaclient','in.startv.hotstar','com.jio.jioplay.tv','com.ludo.king','com.pubg.imobile','com.dts.freefireth','com.supercell.clashofclans','com.king.candycrushsaga'].filter(have);
+ S.essentials=[...new Set(ess)];S.locked=[...new Set(lock)];save();pushLocked()}
+
+// ================= start =================
+load();loadApps();rollover();pushLocked();
+if(!S.setup)go('setup');else go('home');
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){rollover();window.vaayana.resume()}});
+window.__v={S:()=>S,problem,plan};
+})();
+</script>
+</body></html>

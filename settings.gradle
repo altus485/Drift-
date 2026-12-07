@@ -6,4 +6,4 @@ dependencyResolutionManagement {
     repositories { google(); mavenCentral() }
 }
 rootProject.name = "Drift"
-include ':app', ':kanakku', ':katha'
+include ':app', ':kanakku', ':katha', ':vaayana'

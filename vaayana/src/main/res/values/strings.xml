@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="guard_name">Vaayana guard</string>
+    <string name="guard_desc">Vaayana guard notices only which app you open. When it is one of your locked apps, it shows the maths screen first. It never reads what is on your screen and sends nothing anywhere.</string>
+</resources>

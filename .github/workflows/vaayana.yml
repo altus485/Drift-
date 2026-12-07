@@ -1,0 +1,56 @@
+name: Build Vaayana
+
+on:
+  push:
+    branches: [main]
+    paths: ['vaayana/**', '*.gradle', 'gradle/**', '.github/workflows/vaayana.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Restore private upload key from secrets
+        env:
+          KEYSTORE_B64: ${{ secrets.DRIFT_KEYSTORE_B64 }}
+        run: |
+          if [ -n "$KEYSTORE_B64" ]; then echo "$KEYSTORE_B64" | base64 -d > app/upload.keystore; echo "Upload key found"; else echo "No upload key secret: using debug key"; fi
+
+      - name: Build Vaayana APK and AAB
+        env:
+          DRIFT_STORE_PASSWORD: ${{ secrets.DRIFT_STORE_PASSWORD }}
+          DRIFT_KEY_ALIAS: ${{ secrets.DRIFT_KEY_ALIAS }}
+          DRIFT_KEY_PASSWORD: ${{ secrets.DRIFT_KEY_PASSWORD }}
+        run: |
+          chmod +x gradlew
+          ./gradlew :vaayana:assembleRelease :vaayana:bundleRelease --no-daemon
+          cp vaayana/build/outputs/apk/release/vaayana-release.apk Vaayana.apk
+          cp vaayana/build/outputs/bundle/release/vaayana-release.aab Vaayana.aab
+          rm -f app/upload.keystore
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Vaayana-build-${{ github.run_number }}
+          path: |
+            Vaayana.apk
+            Vaayana.aab
+
+      - name: Publish as a release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: vaayana-v1.0.${{ github.run_number }}
+          name: Vaayana 1.0.${{ github.run_number }}
+          body: "Vaayana.apk = install directly on your phone. Vaayana.aab = upload to Google Play Console."
+          files: |
+            Vaayana.apk
+            Vaayana.aab
