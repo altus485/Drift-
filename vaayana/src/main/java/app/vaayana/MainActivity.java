@@ -1,11 +1,11 @@
 package app.vaayana;
 
 import android.app.Activity;
-import android.content.ComponentName;
 import android.content.ContentValues;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.Manifest;
 import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
 import android.graphics.Bitmap;
@@ -21,6 +21,7 @@ import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Environment;
+import android.os.PowerManager;
 import android.provider.MediaStore;
 import android.provider.Settings;
 import android.provider.Telephony;
@@ -150,6 +151,7 @@ public class MainActivity extends Activity implements SensorEventListener {
     @Override
     protected void onResume() {
         super.onResume();
+        GuardService.startIfReady(this);
         if (pageReady) js("vaayana.resume()");
     }
 
@@ -309,10 +311,39 @@ public class MainActivity extends Activity implements SensorEventListener {
 
         @JavascriptInterface
         public boolean guardOn() {
-            String enabled = Settings.Secure.getString(getContentResolver(), Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES);
-            if (enabled == null) return false;
-            ComponentName me = new ComponentName(MainActivity.this, GuardService.class);
-            return enabled.contains(me.flattenToString()) || enabled.contains(me.flattenToShortString());
+            return GuardService.ready(MainActivity.this);
+        }
+
+        @JavascriptInterface
+        public String guardStatus() {
+            JSONObject o = new JSONObject();
+            try {
+                o.put("usage", GuardService.usageGranted(MainActivity.this));
+                o.put("overlay", Settings.canDrawOverlays(MainActivity.this));
+                PowerManager pm = (PowerManager) getSystemService(Context.POWER_SERVICE);
+                o.put("battery", pm != null && pm.isIgnoringBatteryOptimizations(getPackageName()));
+            } catch (Exception ignored) { }
+            return o.toString();
+        }
+
+        @JavascriptInterface
+        public void openUsageSettings() {
+            open(new Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS, Uri.parse("package:" + getPackageName())));
+        }
+
+        @JavascriptInterface
+        public void openOverlaySettings() {
+            open(new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:" + getPackageName())));
+        }
+
+        @JavascriptInterface
+        public void openBatterySettings() {
+            runOnUiThread(() -> {
+                if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+                    requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, 21);
+                }
+            });
+            open(new Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:" + getPackageName())));
         }
 
         @JavascriptInterface
@@ -320,11 +351,6 @@ public class MainActivity extends Activity implements SensorEventListener {
             Intent home = new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME);
             ResolveInfo ri = getPackageManager().resolveActivity(home, PackageManager.MATCH_DEFAULT_ONLY);
             return ri != null && ri.activityInfo != null && getPackageName().equals(ri.activityInfo.packageName);
-        }
-
-        @JavascriptInterface
-        public void openAccessibilitySettings() {
-            open(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS));
         }
 
         @JavascriptInterface
@@ -340,7 +366,8 @@ public class MainActivity extends Activity implements SensorEventListener {
         private void open(Intent i) {
             runOnUiThread(() -> {
                 try { i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK); startActivity(i); }
-                catch (Exception e) {
+                catch (Exception e0) {
+                    try { startActivity(new Intent(i.getAction()).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); return; } catch (Exception ignored) { }
                     try { startActivity(new Intent(Settings.ACTION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); } catch (Exception ignored) { }
                 }
             });

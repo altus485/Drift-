@@ -404,19 +404,24 @@ $('#toSettings').onclick=()=>go('settings');
 function stepsHTML(){const g=guardOn(),h=isHome();return [
  ['1',S.essentials.length>0,'Always-open apps',`${S.essentials.length} chosen — calls, GPay, messages…`,'ess'],
  ['2',S.locked.length>0,'Apps to lock',`${S.locked.length} chosen — social media, videos, games…`,'lock'],
- ['3',g,'Turn on the guard',g?'On — locked apps can’t be opened from anywhere':'Needed so locked apps can’t be opened from notifications','guard'],
+ ['3',g,'Turn on the guard',g?'On — locked apps can’t be opened from anywhere':'2 permissions so locked apps can’t be opened from notifications or the app list','guard'],
  ['4',h,'Make Vaayana your home screen',h?'Done':'So you see your book, not app icons, when you unlock','home'],
  ['5',!!S.book.title,'Your current book',S.book.title||'Add the book you’re reading','book']
  ].map(s=>`<button class="step ${s[1]?'ok':''}" data-a="${s[4]}"><div class="d">${s[1]?'✓':s[0]}</div><div class="t">${s[2]}<small>${esc(s[3])}</small></div></button>`).join('')}
 function bindSteps(root,back){$$(root+' .step').forEach(b=>b.onclick=()=>{const a=b.dataset.a;
  if(a==='ess')openPicker('e',back);else if(a==='lock')openPicker('k',back);else if(a==='book')bookMenu();
  else if(a==='guard')guardHelp();else if(a==='home'){if(B)B.openHomeSettings();else toast('(demo) opens Home app settings')}})}
-function guardHelp(){$('#menuBox').innerHTML=`<h3>Turn on the guard</h3><div class="note" style="font-size:14.5px;color:#1f2a25;line-height:1.7">
- The guard notices when a locked app opens (from anywhere) and shows the maths screen. It only sees <b>which app</b> is open — never what’s on screen.<br><br>
- 1. Tap <b>Open settings</b> → <b>Installed apps / Downloaded apps</b> → <b>Vaayana guard</b> → turn it <b>On</b>.<br>
- 2. If it’s greyed out (“Restricted setting”): go to <b>Settings → Apps → Vaayana → ⋮ (top right) → Allow restricted settings</b>, then try step 1 again.</div>
- <div class="row" style="margin-top:14px"><button class="btn l" id="gaInfo">App info</button><button class="btn g" id="gaOpen">Open settings</button></div>`;
- $('#menu').classList.add('on');$('#gaOpen').onclick=()=>{$('#menu').classList.remove('on');if(B)B.openAccessibilitySettings()};$('#gaInfo').onclick=()=>{$('#menu').classList.remove('on');if(B)B.openAppInfo()}}
+function gstat(){try{return B?JSON.parse(B.guardStatus()):{usage:false,overlay:false,battery:false}}catch(e){return {}}}
+function guardHelp(){const g=gstat();const row=(ok,t,sub,id)=>`<button class="step ${ok?'ok':''}" id="${id}"><div class="d">${ok?'✓':'›'}</div><div class="t">${t}<small>${sub}</small></div></button>`;
+ $('#menuBox').innerHTML=`<h3>Turn on the guard</h3><div class="note" style="margin-top:0">The guard only learns <b>which app</b> you open — never what’s on screen — and shows the maths screen for locked apps. Tap each step, switch Vaayana <b>on</b>, then come back.</div>`+
+  row(g.usage,'1. Usage access','Find Vaayana → Allow usage access','gUsage')+
+  row(g.overlay,'2. Display over other apps','Vaayana → Allow','gOver')+
+  row(g.battery,'3. Don’t let the battery saver stop it','Recommended · choose Allow / Unrestricted','gBat')+
+  `<div class="note">If a switch is greyed out: Settings → Apps → Vaayana → ⋮ (top right) → <b>Allow restricted settings</b>, then try again.</div><button class="btn l" id="gClose" style="margin-top:12px">Done</button>`;
+ $('#menu').classList.add('on');
+ const c=()=>$('#menu').classList.remove('on');
+ $('#gUsage').onclick=()=>{c();if(B)B.openUsageSettings()};$('#gOver').onclick=()=>{c();if(B)B.openOverlaySettings()};
+ $('#gBat').onclick=()=>{c();if(B)B.openBatterySettings()};$('#gClose').onclick=()=>{c();window.vaayana.resume()}}
 function drawSetup(){if(!S.essentials.length&&!S._pre){S._pre=1;prefill()}$('#suSteps').innerHTML=stepsHTML();bindSteps('#suSteps','setup');
  $('#suNote').innerHTML='Steps 3 and 4 make the locks strong. You can skip them and come back from Settings.'}
 $('#suDone').onclick=()=>{S.setup=true;rollover();save();pushLocked();go('home')};
